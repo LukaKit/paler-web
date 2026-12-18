@@ -133,6 +133,30 @@ build from it. Then ask:
   change season, technical inspection)? Probably later phases: record them, don't build
   them yet.
 
+**Answers (2026-12-18):**
+- Users: **only Danijel** is planned to use the app (one person; roles stay in the model
+  for later staff, but the UI need not be built around teams).
+- Devices and Wi-Fi: not asked yet.
+- Old portal and its export: we look at it together in the in-app browser, **at the end**
+  (before the import step). Fields will be checked against it then.
+- Prices, VAT and invoicing software: the owner asks the workshop; **decide at the end**.
+- **Car makes and models catalogue (šifrant):** stored **locally** in Firestore, with an
+  **"update" button** in the staff app that pulls new makes/models from an online source.
+  Proposal (to confirm): the update only adds new entries and never deletes or overwrites
+  existing or manually added ones; it shows what would be added before saving; manual
+  add/edit stays possible. Source research (2026-12-18):
+  - NHTSA vPIC (free, no key): US market only. Škoda returned 0 models, Renault 5 old US
+    models. **Not usable** for Slovenia.
+  - Wikidata (SPARQL, CC0, free, no key): has European models (test: Škoda 140, BMW 179,
+    Renault 228) but the data is noisy (concepts, historic, racing cars) and incomplete per
+    brand (Volkswagen 41, because models hang on Volkswagen AG vs. the brand). Usable with
+    filtering (brand property, production years, type passenger car/van). **Best free
+    candidate.**
+  - getFrontend/json-car-list on GitHub (113 brands, ~2,200 models, static JSON): good
+    one-time seed; licence not verified yet, no updates guaranteed.
+  - cars-data.com, Auto-Data.net, car2db: European coverage, but paid or keyed APIs (CLAUDE.md
+    rule 9: ask before adding a paid service).
+
 ### 3.5 Setup and process
 - Firebase project ID (after the owner creates it, section 5).
 - Who else gets a staff account at the start?
