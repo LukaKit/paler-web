@@ -95,6 +95,10 @@ Questions marked **(blocks skeleton)** must be answered first. The rest can wait
   and does the workshop have a mailbox on its own domain for sending, like MIR GRUNT)?
 - Who writes the texts? Draft texts may be prepared, marked as drafts (CLAUDE.md rule 10).
 
+**Answers (2026-12-18):**
+- Footer: a credit line saying **who made the website, with a link to the owner's (Luka's)
+  website**. Exact text and URL still to get from the owner.
+
 ### 3.3 News
 - Who publishes and how often? Fields: title, date, excerpt, body, cover photo, gallery,
   categories or tags? Optional publish date in the future?
@@ -136,7 +140,9 @@ build from it. Then ask:
 **Answers (2026-12-18):**
 - Users: **only Danijel** is planned to use the app (one person; roles stay in the model
   for later staff, but the UI need not be built around teams).
-- Devices and Wi-Fi: not asked yet.
+- Devices: **both mobile and desktop** (owner, 2026-12-18). Responsive design is very
+  important for the staff app and the public site alike: every screen must work well on a
+  phone and on a desktop. Wi-Fi in the workshop (offline use, Open decision J): not answered.
 - Old portal and its export: we look at it together in the in-app browser, **at the end**
   (before the import step). Fields will be checked against it then.
 - Prices, VAT and invoicing software: the owner asks the workshop; **decide at the end**.
