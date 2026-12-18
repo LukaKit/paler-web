@@ -63,15 +63,28 @@ Questions marked **(blocks skeleton)** must be answered first. The rest can wait
 - Matična številka: 6680046000. Davčna številka: SI41579224.
 - **VAT payer** (in the VAT system since 01.02.2016).
 - Activity: SKD 95.310 Popravila in vzdrževanje motornih vozil. 1 employee (2025).
-- Phone (registry): 031 333 967. Still to confirm that this is the number for the site.
-- Email, opening hours: **not known yet**, ask.
+- Phone for the site: **031 333 967** (confirmed by the owner).
+- Email: the owner will send it later. Opening hours: **not known yet**, ask.
 - Logo: received as a raster mockup (`docs/brand/logo-reference.jpg`, 1772 px). Two variants:
   "AVTODIAGNOSTIKA" alone, and with "Danijel Paler s.p.". Bold italic dark grey wordmark
   (approx. `#4d4d4d`) with a yellow diagnostic "pulse" line (approx. `#ffff00`) behind it,
-  on light grey. A vector original (SVG/AI/PDF/EPS) and the exact colours are still needed.
+  on light grey. **No vector original exists**; this raster is all there is. Use the
+  variant **without "Danijel Paler s.p."**. The exact colours are unknown.
   Pure yellow on white fails WCAG contrast: use it for accents and graphics, never for text
   on light backgrounds.
-- Existing website/domain, photos, language: **not answered yet**.
+- Website: **none exists yet**. Domain: **avtoservispaler.si** (who registered and hosts it,
+  and whether it has email, is still to ask before launch).
+- Photos: **set aside for now**, decide later.
+- Language: **Slovenian only**.
+
+**First client meeting notes (from the owner, 2026-12-18):**
+- Web app: the CMS for the website and the work-sheet app **in one app**.
+- Entering **customers and vehicles**, and creating work sheets from them; **PDF generation**
+  of a work sheet for printing or download.
+- **Import old data** from the existing portal, going back 1 year.
+- A **catalogue (šifrant) of car makes and models**, ideally from an existing online source.
+- **Photos on work sheets** to document damage.
+- Website: company presentation, news, **SEO for Google**.
 
 ### 3.2 The public website
 - Which pages? Proposal: home, storitve (services), novice (news list and detail), o nas,
@@ -205,8 +218,11 @@ Use a short multiple-choice question with your recommendation first.
   after 3.4. Lean towards (2) if mechanics use phones or tablets, (1) if only the reception
   desktop.
 - **C. Work-sheet fields, statuses, numbering, roles and permissions:** from 3.4.
-- **D. Customers and vehicles as separate collections** (history by plate) or not.
-- **E. Output:** print only, or also email to the customer (mailbox + SMTP secret).
+- **D. Customers and vehicles as separate collections — DECIDED 2026-12-18** (meeting
+  notes): yes, customers and vehicles are entered on their own and work sheets are created
+  from them. The exact fields and the customer–vehicle relation are still to confirm (3.4).
+- **E. Output:** a PDF for printing or download is wanted (meeting notes, 2026-12-18).
+  Still open: also email to the customer (mailbox + SMTP secret)?
 - **F. Retention and backups** of work sheets and contact messages (CLAUDE.md rule 6 and 9).
 - **G. Contact / appointment request form** and where its messages go.
 - **H. Analytics:** recommend none.
