@@ -55,6 +55,24 @@ Questions marked **(blocks skeleton)** must be answered first. The rest can wait
   with readable plates appear?).
 - Language(s) of the site: Slovenian only?
 
+**Answers (2026-12-18; registry data from the owner's link, CompanyWall/AJPES):**
+- Registered name: **Avtodiagnostika, Danijel Paler, s.p.** Trading name on the logo:
+  **AVTODIAGNOSTIKA**, with the line "Danijel Paler s.p." under it.
+- Legal form: samostojni podjetnik (s.p.). Holder: Danijel Paler.
+- Address: Lendavska ulica 29B, 9000 Murska Sobota.
+- Matična številka: 6680046000. Davčna številka: SI41579224.
+- **VAT payer** (in the VAT system since 01.02.2016).
+- Activity: SKD 95.310 Popravila in vzdrževanje motornih vozil. 1 employee (2025).
+- Phone (registry): 031 333 967. Still to confirm that this is the number for the site.
+- Email, opening hours: **not known yet**, ask.
+- Logo: received as a raster mockup (`docs/brand/logo-reference.jpg`, 1772 px). Two variants:
+  "AVTODIAGNOSTIKA" alone, and with "Danijel Paler s.p.". Bold italic dark grey wordmark
+  (approx. `#4d4d4d`) with a yellow diagnostic "pulse" line (approx. `#ffff00`) behind it,
+  on light grey. A vector original (SVG/AI/PDF/EPS) and the exact colours are still needed.
+  Pure yellow on white fails WCAG contrast: use it for accents and graphics, never for text
+  on light backgrounds.
+- Existing website/domain, photos, language: **not answered yet**.
+
 ### 3.2 The public website
 - Which pages? Proposal: home, storitve (services), novice (news list and detail), o nas,
   kontakt (map, opening hours, contact form?), politika zasebnosti. Anything else (price list,
