@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // esbuild bundles the code (npm run build); tsc only checks types.
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["src", "../shared/src"],
+  "exclude": ["src/**/*.test.ts", "../shared/src/**/*.test.ts"]
+}

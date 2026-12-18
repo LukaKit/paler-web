@@ -54,6 +54,37 @@ Questions marked **(blocks skeleton)** must be answered first. The rest can wait
   with readable plates appear?).
 - Language(s) of the site: Slovenian only?
 
+**Answers (2026-12-18; registry data from the owner's link, CompanyWall/AJPES):**
+- Registered name: **Avtodiagnostika, Danijel Paler, s.p.** Trading name on the logo:
+  **AVTODIAGNOSTIKA**, with the line "Danijel Paler s.p." under it.
+- Legal form: samostojni podjetnik (s.p.). Holder: Danijel Paler.
+- Address: Lendavska ulica 29B, 9000 Murska Sobota.
+- Matična številka: 6680046000. Davčna številka: SI41579224.
+- **VAT payer** (in the VAT system since 01.02.2016).
+- Activity: SKD 95.310 Popravila in vzdrževanje motornih vozil. 1 employee (2025).
+- Phone for the site: **031 333 967** (confirmed by the owner).
+- Email: the owner will send it later. Opening hours: **not known yet**, ask.
+- Logo: received as a raster mockup (`docs/brand/logo-reference.jpg`, 1772 px). Two variants:
+  "AVTODIAGNOSTIKA" alone, and with "Danijel Paler s.p.". Bold italic dark grey wordmark
+  (approx. `#4d4d4d`) with a yellow diagnostic "pulse" line (approx. `#ffff00`) behind it,
+  on light grey. **No vector original exists**; this raster is all there is. Use the
+  variant **without "Danijel Paler s.p."**. The exact colours are unknown.
+  Pure yellow on white fails WCAG contrast: use it for accents and graphics, never for text
+  on light backgrounds.
+- Website: **none exists yet**. Domain: **avtoservispaler.si** (who registered and hosts it,
+  and whether it has email, is still to ask before launch).
+- Photos: **set aside for now**, decide later.
+- Language: **Slovenian only**.
+
+**First client meeting notes (from the owner, 2026-12-18):**
+- Web app: the CMS for the website and the work-sheet app **in one app**.
+- Entering **customers and vehicles**, and creating work sheets from them; **PDF generation**
+  of a work sheet for printing or download.
+- **Import old data** from the existing portal, going back 1 year.
+- A **catalogue (šifrant) of car makes and models**, ideally from an existing online source.
+- **Photos on work sheets** to document damage.
+- Website: company presentation, news, **SEO for Google**.
+
 ### 3.2 The public website
 - Which pages? Proposal: home, storitve (services), novice (news list and detail), o nas,
   kontakt (map, opening hours, contact form?), politika zasebnosti. Anything else (price list,
@@ -62,6 +93,10 @@ Questions marked **(blocks skeleton)** must be answered first. The rest can wait
 - Contact form or appointment request form: wanted? Where do messages go (email address,
   and does the workshop have a mailbox on its own domain for sending, like MIR GRUNT)?
 - Who writes the texts? Draft texts may be prepared, marked as drafts (CLAUDE.md rule 10).
+
+**Answers (2026-12-18):**
+- Footer: a credit line saying **who made the website, with a link to the owner's (Luka's)
+  website**. Exact text and URL still to get from the owner.
 
 ### 3.3 News
 - Who publishes and how often? Fields: title, date, excerpt, body, cover photo, gallery,
@@ -100,6 +135,32 @@ build from it. Then ask:
 - Inventory of parts, appointments calendar, SMS/email reminders (e.g. "vehicle ready", tyre
   change season, technical inspection)? Probably later phases: record them, don't build
   them yet.
+
+**Answers (2026-12-18):**
+- Users: **only Danijel** is planned to use the app (one person; roles stay in the model
+  for later staff, but the UI need not be built around teams).
+- Devices: **both mobile and desktop** (owner, 2026-12-18). Responsive design is very
+  important for the staff app and the public site alike: every screen must work well on a
+  phone and on a desktop. Wi-Fi in the workshop (offline use, Open decision J): not answered.
+- Old portal and its export: we look at it together in the in-app browser, **at the end**
+  (before the import step). Fields will be checked against it then.
+- Prices, VAT and invoicing software: the owner asks the workshop; **decide at the end**.
+- **Car makes and models catalogue (šifrant):** stored **locally** in Firestore, with an
+  **"update" button** in the staff app that pulls new makes/models from an online source.
+  Proposal (to confirm): the update only adds new entries and never deletes or overwrites
+  existing or manually added ones; it shows what would be added before saving; manual
+  add/edit stays possible. Source research (2026-12-18):
+  - NHTSA vPIC (free, no key): US market only. Škoda returned 0 models, Renault 5 old US
+    models. **Not usable** for Slovenia.
+  - Wikidata (SPARQL, CC0, free, no key): has European models (test: Škoda 140, BMW 179,
+    Renault 228) but the data is noisy (concepts, historic, racing cars) and incomplete per
+    brand (Volkswagen 41, because models hang on Volkswagen AG vs. the brand). Usable with
+    filtering (brand property, production years, type passenger car/van). **Best free
+    candidate.**
+  - getFrontend/json-car-list on GitHub (113 brands, ~2,200 models, static JSON): good
+    one-time seed; licence not verified yet, no updates guaranteed.
+  - cars-data.com, Auto-Data.net, car2db: European coverage, but paid or keyed APIs (CLAUDE.md
+    rule 9: ask before adding a paid service).
 
 ### 3.5 Setup and process
 - Firebase project ID (after the owner creates it, section 5).
@@ -185,8 +246,11 @@ Use a short multiple-choice question with your recommendation first.
   by hand, sharing Auth and `shared` types. Libraries for single concerns (rich-text editor,
   form validation, image resize) are fine; ask before adding one.
 - **C. Work-sheet fields, statuses, numbering, roles and permissions:** from 3.4.
-- **D. Customers and vehicles as separate collections** (history by plate) or not.
-- **E. Output:** print only, or also email to the customer (mailbox + SMTP secret).
+- **D. Customers and vehicles as separate collections — DECIDED 2026-12-18** (meeting
+  notes): yes, customers and vehicles are entered on their own and work sheets are created
+  from them. The exact fields and the customer–vehicle relation are still to confirm (3.4).
+- **E. Output:** a PDF for printing or download is wanted (meeting notes, 2026-12-18).
+  Still open: also email to the customer (mailbox + SMTP secret)?
 - **F. Retention and backups** of work sheets and contact messages (CLAUDE.md rule 6 and 9).
 - **G. Contact / appointment request form** and where its messages go.
 - **H. Analytics:** recommend none.

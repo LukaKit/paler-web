@@ -1,0 +1,15 @@
+{
+  "name": "@paler/shared",
+  "private": true,
+  "type": "module",
+  "description": "Shared by web, cms and functions: collection names, enums, document types and helpers",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  }
+}

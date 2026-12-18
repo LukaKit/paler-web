@@ -1,0 +1,32 @@
+{
+  "name": "paler-web",
+  "private": true,
+  "description": "Paler — public website with news, and the staff app (CMS and work sheets) with Cloud Functions",
+  "workspaces": [
+    "shared",
+    "web",
+    "cms",
+    "functions"
+  ],
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "dev": "npm run build -w functions && concurrently --kill-others-on-fail --kill-signal SIGINT -n emulators,app -c red,blue \"npm:emulators\" \"npm run seed && concurrently --kill-others-on-fail --kill-signal SIGINT -n web,cms -c blue,magenta \\\"npm:dev -w web\\\" \\\"npm:dev -w cms\\\"\"",
+    "start": "npm run build && concurrently --kill-others-on-fail --kill-signal SIGINT -n emulators,seed -c red,gray \"npm:emulators\" \"npm:seed\"",
+    "seed": "node scripts/seed-emulators.mjs",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "emulators": "firebase emulators:start"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.6",
+    "firebase-tools": "~14.27.0",
+    "prettier": "^3.9.10",
+    "vitest": "^4.1.11"
+  }
+}

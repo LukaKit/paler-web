@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Skeleton (KICKOFF step 1): everything is closed until step 2 adds public website images
+// and staff-only work-sheet photos, with emulator tests.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
