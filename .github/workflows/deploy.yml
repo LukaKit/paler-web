@@ -1,0 +1,114 @@
+name: Deploy
+
+# Runs only when triggered manually (by the owner, or by the agent on the owner's order):
+#   gh workflow run deploy.yml --ref main -f target=frontend
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: What to deploy
+        type: choice
+        options: [frontend, backend, all]
+        default: frontend
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # lets the job request a GitHub OIDC token for keyless Google login
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # The "production" environment can require the owner's approval in GitHub before this runs.
+    environment: production
+    steps:
+      - name: Only deploy from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "Deploys are only allowed from main (got ${GITHUB_REF})."
+          exit 1
+
+      - name: Check repository variables
+        env:
+          FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
+          GCP_WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+        run: |
+          missing=""
+          [ -n "$FIREBASE_PROJECT" ] || missing="$missing FIREBASE_PROJECT"
+          [ -n "$GCP_WIF_PROVIDER" ] || missing="$missing GCP_WIF_PROVIDER"
+          if [ -n "$missing" ]; then
+            echo "Missing repository variables:$missing (see docs/deploy-setup.md)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # Tests run first and need no credentials: they use their own emulators with the
+      # demo project (security rules, shared helpers, web helpers).
+      - name: Test
+        run: npm test
+
+      - name: Lint and typecheck
+        run: npm run lint && npm run typecheck
+
+      # Keyless login via Workload Identity Federation: Google only trusts this workflow file
+      # on main in LukaKit/paler-web; no service-account key exists. Runs before the
+      # build because prerendering reads published content from Firestore.
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: github-deploy@${{ vars.FIREBASE_PROJECT }}.iam.gserviceaccount.com
+
+      # Small copies of the photos (web/scripts/thumbnails.mjs) are kept between deploys, so
+      # the build only resizes photos added since the last one.
+      - name: Restore photo thumbnails
+        uses: actions/cache@v6
+        with:
+          path: web/public/thumbs
+          key: thumbs-${{ github.run_id }}
+          restore-keys: thumbs-
+
+      # Prerendering reads the published content from the production Firestore
+      # (the deploy service account has read-only datastore.viewer for this).
+      - name: Build
+        env:
+          FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
+        run: npm run build
+
+      - name: Deploy to Firebase
+        env:
+          TARGET: ${{ inputs.target }}
+          FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
+        run: |
+          case "$TARGET" in
+            frontend) ONLY="hosting" ;;
+            backend)  ONLY="functions,firestore,storage" ;;
+            all)      ONLY="hosting,functions,firestore,storage" ;;
+            *) echo "Unknown target: $TARGET"; exit 1 ;;
+          esac
+          # Same firebase-tools version as local (root devDependencies).
+          npx firebase deploy --only "$ONLY" \
+            --project "$FIREBASE_PROJECT" --non-interactive
+
+      # Deletes old functions container images after a day, so storage stays in the free tier
+      # and deploys stop warning "Unhandled error cleaning up build images". Idempotent; the
+      # image repository exists only after the first functions deploy.
+      - name: Cleanup policy for functions images
+        if: inputs.target != 'frontend'
+        env:
+          FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
+        run: |
+          npx firebase functions:artifacts:setpolicy --location europe-west3 --days 1 --force \
+            --project "$FIREBASE_PROJECT" --non-interactive

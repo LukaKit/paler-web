@@ -1,0 +1,8 @@
+node_modules
+build
+dist
+lib
+.react-router
+package-lock.json
+CLAUDE.md
+docs/KICKOFF.md
