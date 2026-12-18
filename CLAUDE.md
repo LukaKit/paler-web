@@ -32,9 +32,9 @@ decide it yourself.
 /web        React + TypeScript — public site, built with Vite and React Router v7
             (framework mode) with every public route prerendered to static HTML at
             build time; content read from Firestore during the build
-/cms        Staff app under /admin — FireCMS for news and site content, plus the work
-            sheets (FireCMS collection with custom views, or a custom React app:
-            decided in the kickoff, see KICKOFF Open decision B)
+/cms        Staff app under /admin — our own client-side React + TypeScript app (Vite,
+            Tailwind, React Router), **no FireCMS**: the CMS for news and site content
+            and the work sheets in one app with one login
 /functions  Cloud Functions (TypeScript) — contact form (if wanted), work-sheet numbering,
             scheduled deletions, rebuild trigger on publish
 /shared     TypeScript types, collection names, enums and helpers used by web, cms and
@@ -46,7 +46,10 @@ firebase.json, firestore.rules, storage.rules, firestore.indexes.json
   content. Client-side React only for interactive parts (contact form, galleries, mobile
   menu, map). Styling: Tailwind CSS. Self-host fonts (no requests to Google Fonts). Maps load
   only after a click (no third-party requests on page load).
-- **Staff app:** a client-side app behind Firebase Authentication. It is never prerendered
+- **Staff app:** our own client-side React app behind Firebase Authentication, built by hand
+  (no FireCMS or other CMS framework): Slovenian UI, forms with validation, image upload
+  with resize to WebP and required alt text, a rich-text editor for news bodies (pick a
+  small, maintained library and ask before adding it). It is never prerendered
   and never indexed (`noindex`, disallowed in `robots.txt`). Work sheets must work well on a
   tablet or phone in the workshop: large touch targets, readable in bright light.
 - **Firebase project:** a single production project. Its ID lives only in the

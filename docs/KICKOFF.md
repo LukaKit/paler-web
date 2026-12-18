@@ -22,8 +22,7 @@ owner's answers into section 3 and replace "Open decision" items with what the o
   them):**
   - **MIR GRUNT** (`Svarog-IT/mirgrunt-web`, local checkout
     `/Users/luka/Documents/Projekti/Mirgrunt/mirgrunt-web`), the most recent project and the
-    best template for: monorepo layout, `package.json` scripts and versions, FireCMS 3.5 with
-    the Slovenian patch, emulator seed, rules tests, deploy workflow, rebuild on publish,
+    best template for: monorepo layout, `package.json` scripts and versions, emulator seed, rules tests, deploy workflow, rebuild on publish,
     Cloud Functions with own-domain SMTP mail, scheduled deletions, numbering (`2026-0001`),
     static photos, SEO/launch checklist (`docs/launch.md`).
   - **PGD Murska Sobota** (`Svarog-IT/pgd-ms-web`, local checkout
@@ -118,12 +117,14 @@ Work in small PRs. Stop at each **[owner]** checkpoint.
    npm workspaces, TypeScript, ESLint, Prettier, Tailwind, emulator config with
    `demo-paler`, seed script with test staff users (one per role) and sample content
    and work sheets, `npm run dev`. Start from MIR GRUNT's `package.json`, configs and
-   versions (FireCMS pinned 3.5.1 + `patches/`, react-router override, `.npmrc`
-   `legacy-peer-deps`).
+   versions, but leave out everything FireCMS-specific (FireCMS packages, `patches/`,
+   react-router override, `.npmrc` `legacy-peer-deps`): the staff app is our own.
 2. **Data model + rules** (`shared` types, `firestore.rules`, `storage.rules`, indexes for
    work-sheet queries) with emulator tests for every rule and role.
-3. **Staff app, CMS part** (FireCMS under `/admin`): news, pages, settings, Slovenian UI,
-   alt text required, images resized to WebP before upload, singletons not creatable.
+3. **Staff app, CMS part** (our own React app under `/admin`, no FireCMS): Slovenian login,
+   app shell with navigation by role, news list and editor (rich text), pages and settings
+   forms, image upload (resized to WebP in the browser, alt text required), singletons
+   edited only, never created or deleted in the UI.
 4. **Deploy workflow** (`.github/workflows/deploy.yml` is already here, adapted).
    **[owner]** creates the Firebase project and runs `docs/deploy-setup.md`. Then the first
    "deploy backend", the owner's admin account (claims via Cloud Shell, section 5 step 9),
@@ -179,13 +180,10 @@ Firebase console, in this order (steps 4 and 6 are the ones that are easy to mis
 Use a short multiple-choice question with your recommendation first.
 
 - **A. Business details, pages and texts:** from the kickoff interview 3.1–3.3.
-- **B. Staff app technology for work sheets.** Options: (1) FireCMS collection with custom
-  form and print views, in the same `/admin` app as the news (fastest, one login, one app,
-  but FireCMS forms are generic and less comfortable on a phone); (2) a custom React app for
-  work sheets (e.g. `/admin/nalogi`) next to FireCMS, sharing Auth and `shared` types (best
-  workshop UX, more code); (3) one custom app for everything (most code, no FireCMS). Decide
-  after 3.4. Lean towards (2) if mechanics use phones or tablets, (1) if only the reception
-  desktop.
+- **B. Staff app technology — DECIDED 2026-12-18:** no FireCMS. One custom React +
+  TypeScript app under `/admin` for everything (news, pages, settings, work sheets), built
+  by hand, sharing Auth and `shared` types. Libraries for single concerns (rich-text editor,
+  form validation, image resize) are fine; ask before adding one.
 - **C. Work-sheet fields, statuses, numbering, roles and permissions:** from 3.4.
 - **D. Customers and vehicles as separate collections** (history by plate) or not.
 - **E. Output:** print only, or also email to the customer (mailbox + SMTP secret).
@@ -235,17 +233,17 @@ Build and deploy:
 - Image scripts with `sharp`: it resolves from the repo root, so run temporary scripts there
   and delete them afterwards.
 
-CMS (FireCMS):
-- Pin FireCMS 3.5.1; it declares a react-router 6 peer, so the root `package.json` overrides
-  react-router(-dom) to 7 and `.npmrc` sets `legacy-peer-deps=true`. Keep the override spec
-  identical in workspaces or npm nests v6.
-- Some FireCMS strings are hard-coded in English: translate them with a `patch-package`
-  patch (MIR GRUNT `patches/`) plus a Slovenian locale and `FireCMSi18nProvider`; custom
-  Slovenian login view.
-- Singletons: `create: false, delete: false` in the CMS, created by the seed script; rules
-  allow `create` only for admins and only for the known IDs.
+CMS (MIR GRUNT used FireCMS; Paler builds its own, so take the ideas, not the code):
+- No FireCMS here, so none of its workarounds are needed (pinned version, react-router
+  override, `legacy-peer-deps`, `patch-package` translations).
+- Singletons (pages, settings): no create or delete in the UI, created by the seed script;
+  rules allow `create` only for admins and only for the known IDs.
 - Images: a map field `{ path, alt, caption? }`, random file names, resize to WebP in the
-  browser before upload, `onPreSave` check that every image has alt text.
+  browser before upload, and a save-time check (in the form and in the rules) that every
+  image has alt text.
+- Things FireCMS gave for free that we must build: unsaved-changes warning, draft vs.
+  published toggle, list pagination, upload progress and errors, confirm before delete,
+  role-based navigation, Slovenian date formats.
 - Code-level defaults can override stale CMS texts when the business changes a rule (MIR
   GRUNT ignores CMS texts mentioning removed concepts). Prefer fixing the CMS content, but
   keep the site correct either way.

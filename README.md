@@ -1,7 +1,7 @@
 # Paler — spletna stran in delavniška aplikacija
 
 Public website with news for the Paler car workshop, and a staff web app (`/admin`) for the
-news CMS and work sheets (delovni nalogi). Prerendered React site, FireCMS, Cloud Functions,
+news CMS and work sheets (delovni nalogi). Prerendered React site, a custom React staff app, Cloud Functions,
 all on Firebase (`europe-west3`).
 
 - Rules for working on the project: [`CLAUDE.md`](CLAUDE.md)
