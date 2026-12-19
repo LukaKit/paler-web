@@ -1,13 +1,130 @@
 rules_version = '2';
 
-// Skeleton (KICKOFF step 1): everything is closed. The real rules for website content,
-// customers, vehicles and work sheets come with the data model (step 2), each with
-// emulator tests in functions/test/rules. The build reads content with the Admin SDK,
-// which these rules don't affect.
+// Roles are custom claims (shared/src/roles.ts): admin (everything, deletions), editor
+// (website content), mechanic (customers, vehicles, work sheets). Shapes and limits repeat
+// shared/src/workshop.ts; functions/test/rules checks both agree. The build reads website
+// content with the Admin SDK, which these rules don't affect.
+//
+// Open so far (KICKOFF step 2): customers, vehicles, carMakes. Website content (news, pages,
+// settings) and work sheets follow once their fields are decided; until then they stay
+// closed, like every collection without a match below.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+
+    // ---- Who ------------------------------------------------------------------------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function hasRole(role) {
+      return signedIn() && request.auth.token[role] == true;
+    }
+    function isAdmin() {
+      return hasRole('admin');
+    }
+    function workshop() {
+      return isAdmin() || hasRole('mechanic');
+    }
+
+    // ---- Values ---------------------------------------------------------------------
+
+    function str(value, max) {
+      return value is string && value.size() <= max;
+    }
+    // A required text: not empty and not only spaces.
+    function text(value, max) {
+      return str(value, max) && value.matches('(?s).*\\S.*');
+    }
+    function intOrNull(value, low, high) {
+      return value == null || (value is int && value >= low && value <= high);
+    }
+    function exactKeys(data, keys) {
+      return data.keys().hasAll(keys) && data.keys().hasOnly(keys);
+    }
+    // Search tokens: a list of short strings written by the app.
+    function tokens(value) {
+      return value is list && value.size() <= 150;
+    }
+
+    // createdAt/createdBy are set once; updatedAt/updatedBy on every save, by this user now.
+    function stampedCreate(data) {
+      return data.createdAt == request.time && data.createdBy == request.auth.uid
+        && data.updatedAt == request.time && data.updatedBy == request.auth.uid;
+    }
+    function stampedUpdate(data) {
+      return data.createdAt == resource.data.createdAt
+        && data.createdBy == resource.data.createdBy
+        && data.updatedAt == request.time && data.updatedBy == request.auth.uid;
+    }
+
+    // ---- Customers (natural persons and legal entities) ------------------------------
+
+    function validCustomer(d) {
+      return exactKeys(d, ['type', 'name', 'phone', 'email', 'street', 'postcode', 'town',
+          'taxNumber', 'note', 'search', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy'])
+        && d.type in ['oseba', 'podjetje']
+        && text(d.name, 120)
+        && str(d.phone, 40)
+        && str(d.email, 120)
+        && str(d.street, 120)
+        && str(d.postcode, 10)
+        && str(d.town, 60)
+        && str(d.taxNumber, 20)
+        && (d.type == 'podjetje' || d.taxNumber == '')
+        && str(d.note, 2000)
+        && tokens(d.search);
+    }
+
+    match /customers/{customerId} {
+      allow read: if workshop();
+      allow create: if workshop() && validCustomer(request.resource.data)
+        && stampedCreate(request.resource.data);
+      allow update: if workshop() && validCustomer(request.resource.data)
+        && stampedUpdate(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ---- Vehicles (one current owner each) -------------------------------------------
+
+    function validVehicle(d) {
+      return exactKeys(d, ['plate', 'plateKey', 'make', 'model', 'year', 'vin', 'mileage',
+          'customerId', 'search', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy'])
+        && text(d.plate, 15)
+        && text(d.plateKey, 15)
+        && str(d.make, 60)
+        && str(d.model, 80)
+        && intOrNull(d.year, 1900, request.time.year() + 1)
+        && (d.vin == '' || (d.vin is string && d.vin.matches('[A-HJ-NPR-Z0-9]{17}')))
+        && intOrNull(d.mileage, 0, 3000000)
+        && d.customerId is string
+        && exists(/databases/$(database)/documents/customers/$(d.customerId))
+        && tokens(d.search);
+    }
+
+    match /vehicles/{vehicleId} {
+      allow read: if workshop();
+      allow create: if workshop() && validVehicle(request.resource.data)
+        && stampedCreate(request.resource.data);
+      allow update: if workshop() && validVehicle(request.resource.data)
+        && stampedUpdate(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ---- Car makes and models catalogue ----------------------------------------------
+    // Staff add missing models by hand; the "update" button merges an online source.
+
+    function validCarMake(d) {
+      return exactKeys(d, ['name', 'models', 'source', 'updatedAt', 'updatedBy'])
+        && text(d.name, 60)
+        && d.models is list && d.models.size() <= 1000
+        && d.source in ['seed', 'online', 'manual']
+        && d.updatedAt == request.time && d.updatedBy == request.auth.uid;
+    }
+
+    match /carMakes/{makeId} {
+      allow read: if workshop();
+      allow create, update: if workshop() && validCarMake(request.resource.data);
+      allow delete: if isAdmin();
     }
   }
 }

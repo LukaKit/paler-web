@@ -78,7 +78,12 @@ sheets), names, enums and limits in `shared/src/collections.ts`.
   (name, phone, email), vehicle (plate, make, model, VIN, mileage), customer's request, work
   done, parts and labour lines (prices in cents), mechanic, status, dates, notes, photos.
   **Staff only, never public.** The exact fields come from the kickoff interview.
-- Possibly `customers` and `vehicles` (look up history by plate), if the kickoff decides so.
+- `customers` (decided 2026-12-19): natural persons and legal entities; only the name is
+  required. An organisation is a legal-entity customer with many vehicles.
+- `vehicles` (decided 2026-12-19): plate, make, model, year, VIN, mileage, and one current
+  owner (`customerId`). Work sheets keep their own copy of the owner at the time.
+- `carMakes`: the makes and models catalogue, stored locally, updated from an online source
+  with a button in the staff app.
 - `contactMessages`: written only by the contact-form function (if there is a contact form).
 - `users`: staff profiles; roles are custom claims.
 Every image needs alt text. Prices are integers in cents.

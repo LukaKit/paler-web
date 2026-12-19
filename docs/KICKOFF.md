@@ -162,6 +162,24 @@ build from it. Then ask:
   - cars-data.com, Auto-Data.net, car2db: European coverage, but paid or keyed APIs (CLAUDE.md
     rule 9: ask before adding a paid service).
 
+**Customers (owner, 2026-12-19):**
+- Both **natural persons and legal entities** (companies, s.p., public bodies) must be
+  covered.
+- Fields: name and surname or company name, phone, email, address, tax number (legal
+  entities). **Everything except the name is optional.**
+- **Organisations with several vehicles** (example: a company like Pomgrad bringing many
+  of its vehicles): wanted. Proposal under discussion: an organisation is a customer of type
+  "pravna oseba" that owns many vehicles, with optional contact persons (drivers, fleet
+  manager), and a work sheet records who brought the vehicle.
+- **Decided 2026-12-19:** an organisation is a customer of type "pravna oseba" with any
+  number of vehicles. **No contact persons** (not needed).
+
+**Vehicles (owner, 2026-12-19):**
+- Fields: registration plate, make and model (from the catalogue), year, VIN, mileage.
+  **No engine, fuel or colour.**
+- Ownership: a vehicle has **one current owner**. When it changes hands it is moved to the
+  new customer; old work sheets keep the previous owner (a copy on the sheet).
+
 ### 3.5 Setup and process
 - Firebase project ID (after the owner creates it, section 5).
 - Who else gets a staff account at the start?
