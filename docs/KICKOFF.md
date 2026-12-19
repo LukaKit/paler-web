@@ -171,6 +171,14 @@ build from it. Then ask:
   of its vehicles): wanted. Proposal under discussion: an organisation is a customer of type
   "pravna oseba" that owns many vehicles, with optional contact persons (drivers, fleet
   manager), and a work sheet records who brought the vehicle.
+- **Decided 2026-12-19:** an organisation is a customer of type "pravna oseba" with any
+  number of vehicles. **No contact persons** (not needed).
+
+**Vehicles (owner, 2026-12-19):**
+- Fields: registration plate, make and model (from the catalogue), year, VIN, mileage.
+  **No engine, fuel or colour.**
+- Ownership: a vehicle has **one current owner**. When it changes hands it is moved to the
+  new customer; old work sheets keep the previous owner (a copy on the sheet).
 
 ### 3.5 Setup and process
 - Firebase project ID (after the owner creates it, section 5).
