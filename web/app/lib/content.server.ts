@@ -1,4 +1,10 @@
-import { COLLECTIONS, SITE_SETTINGS_ID, type SiteSettings, phoneHref } from "@paler/shared";
+import {
+  COLLECTIONS,
+  SITE_SETTINGS_ID,
+  type SiteSettings,
+  groupOpeningHours,
+  phoneHref,
+} from "@paler/shared";
 
 import { firestore } from "./firebase.server";
 
@@ -11,6 +17,8 @@ export interface SiteView {
   phone: string;
   phoneHref: string;
   email: string;
+  openingHours: { days: string; hours: string }[];
+  openingNote: string;
 }
 
 /** Reads a document that must exist; a missing one fails the build instead of shipping a broken page. */
@@ -32,6 +40,8 @@ export function toSiteView(site: SiteSettings): SiteView {
     phone: site.phone,
     phoneHref: phoneHref(site.phone),
     email: site.email,
+    openingHours: groupOpeningHours(site.openingHours),
+    openingNote: site.openingNote,
   };
 }
 

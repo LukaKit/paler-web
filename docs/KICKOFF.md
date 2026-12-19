@@ -98,12 +98,22 @@ Questions marked **(blocks skeleton)** must be answered first. The rest can wait
 - Footer: a credit line saying **who made the website, with a link to the owner's (Luka's)
   website**. Exact text and URL still to get from the owner.
 
+**Answers (2026-12-19):**
+- No exact content from the client yet. Build a **classic presentation site for a car
+  mechanic**: opening hours, location (map), services, about, contact, privacy policy.
+  Texts are drafts marked as such until the workshop gives the real ones.
+- **No price list** on the site.
+
 ### 3.3 News
 - Who publishes and how often? Fields: title, date, excerpt, body, cover photo, gallery,
   categories or tags? Optional publish date in the future?
 - Should a published news item go live automatically (rebuild on publish, ~3–5 min), like
   MIR GRUNT? Recommend yes.
 - Old news to migrate?
+
+**Answers (2026-12-19):**
+- News are simple: **title, excerpt and body** (plus the publish date and the address slug,
+  set automatically). No photos or categories for now.
 
 ### 3.4 Work sheets (delovni nalogi), the most important part to get right
 Ask the owner for a **photo or scan of a current work sheet** (paper form or printout) and

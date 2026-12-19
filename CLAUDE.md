@@ -69,11 +69,12 @@ firebase.json, firestore.rules, storage.rules, firestore.indexes.json
 ## Data model (Firestore collections, draft — confirm in the kickoff)
 Types live in `shared/src/content.ts` (public content) and `shared/src/workshop.ts` (work
 sheets), names, enums and limits in `shared/src/collections.ts`.
-- `news`: title, slug, date, excerpt, body (rich text), cover photo and gallery (alt text
-  required), published.
-- `pages`: singleton content (home, about, services, contact, privacy policy).
-- `settings/site`: business name and legal holder, address, phone, email, opening hours,
-  social links, map coordinates.
+- `news` (decided 2026-12-19): title, slug, date, excerpt, body (Markdown), published. No
+  photos or categories for now.
+- `pages`: singletons `home`, `services`, `about`, `contact`, `privacy`: title, intro,
+  body (Markdown), services list (name, text; no prices). Created by the seed, never deleted.
+- `settings/site`: business name and legal name, address, phone, email, opening hours
+  (7 days, Monday first), opening note, map pin.
 - `workSheets` (delovni nalogi): number (e.g. `2027-0001`, assigned server-side), customer
   (name, phone, email), vehicle (plate, make, model, VIN, mileage), customer's request, work
   done, parts and labour lines (prices in cents), mechanic, status, dates, notes, photos.
