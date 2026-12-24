@@ -152,10 +152,11 @@ node scripts/staff-roles.mjs "$PROJECT_ID" <EMAIL> admin,editor,mechanic
 1. refuses to run from any branch but `main`, and stops if the two variables are missing;
 2. `npm ci`, then all tests (on their own emulators), lint and typecheck — no credentials yet;
 3. logs in to Google without a key, builds (prerendering reads published content);
-4. deploys: `frontend` = Hosting (site + CMS), `backend` = Functions + Firestore and Storage
+4. for a backend deploy, sets the Artifact Registry cleanup policy (old function images are
+   deleted after a day). On a new project it can't exist yet, so the very first backend deploy
+   ends with "could not set up cleanup policy" and must be run once more;
+5. deploys: `frontend` = Hosting (site + CMS), `backend` = Functions + Firestore and Storage
    rules and indexes, `all` = both;
-5. after a backend deploy, sets the Artifact Registry cleanup policy (old function images
-   deleted after a day).
 
 ## If a deploy fails on permissions
 

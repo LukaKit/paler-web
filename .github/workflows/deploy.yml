@@ -87,6 +87,19 @@ jobs:
           FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
         run: npm run build
 
+      # Deletes old functions container images after a day, so storage stays in the free tier
+      # and deploys stop warning "Unhandled error cleaning up build images". Idempotent.
+      # Before the deploy: without a policy the functions deploy ends with an error and the site
+      # isn't released. On a new project the image repository doesn't exist until the first
+      # functions deploy, so that one fails at the end; run the workflow again.
+      - name: Cleanup policy for functions images
+        if: inputs.target != 'frontend'
+        env:
+          FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
+        run: |
+          npx firebase functions:artifacts:setpolicy --location europe-west3 --days 1 --force \
+            --project "$FIREBASE_PROJECT" --non-interactive
+
       - name: Deploy to Firebase
         env:
           TARGET: ${{ inputs.target }}
@@ -100,15 +113,4 @@ jobs:
           esac
           # Same firebase-tools version as local (root devDependencies).
           npx firebase deploy --only "$ONLY" \
-            --project "$FIREBASE_PROJECT" --non-interactive
-
-      # Deletes old functions container images after a day, so storage stays in the free tier
-      # and deploys stop warning "Unhandled error cleaning up build images". Idempotent; the
-      # image repository exists only after the first functions deploy.
-      - name: Cleanup policy for functions images
-        if: inputs.target != 'frontend'
-        env:
-          FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
-        run: |
-          npx firebase functions:artifacts:setpolicy --location europe-west3 --days 1 --force \
             --project "$FIREBASE_PROJECT" --non-interactive
