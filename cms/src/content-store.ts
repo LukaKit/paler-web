@@ -10,7 +10,6 @@ import {
   limit,
   orderBy,
   query,
-  serverTimestamp,
   startAfter,
   updateDoc,
   where,
@@ -31,14 +30,9 @@ import {
 } from "@paler/shared";
 
 import { getFirebase } from "./firebase";
+import { stamp } from "./stamp";
 
 // Reads and writes of the website content. firestore.rules checks every write again.
-
-async function stamp() {
-  const { auth } = await getFirebase();
-  if (!auth.currentUser) throw new Error("Niste prijavljeni.");
-  return { updatedAt: serverTimestamp(), updatedBy: auth.currentUser.uid };
-}
 
 // ---- Dates ---------------------------------------------------------------------------------
 

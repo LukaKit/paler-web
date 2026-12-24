@@ -3,7 +3,11 @@ import { useEffect, useState } from "react";
 
 import type { Errors } from "@paler/shared";
 
+/** An error whose message is meant for the user. */
+export class UserError extends Error {}
+
 export function saveErrorMessage(error: unknown): string {
+  if (error instanceof UserError) return error.message;
   const code = error instanceof FirebaseError ? error.code : "";
   if (code === "permission-denied") return "Nimate dovoljenja za to spremembo.";
   if (code === "unavailable")
