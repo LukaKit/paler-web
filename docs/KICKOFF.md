@@ -200,7 +200,8 @@ so the first version is built from the meeting notes. The client then says what 
 - Statuses: odprt, v delu, čaka na dele, zaključen, prevzet, preklican.
 - Fields: received / promised / finished day, mileage, customer's request, findings, work
   done, parts (name, code, quantity, unit), labour (description, hours), internal note (not
-  printed), photos (up to 30, shrunk to 1600 px).
+  printed), photos (up to 30, shrunk to 1600 px; taken with
+  the phone's camera or picked from its files).
 - Numbers `2026-0001`, restarting every year, assigned by the `createWorkSheet` function.
 - A picked-up or cancelled sheet is changed only by an admin. Sheets are never deleted; a
   wrong one becomes "preklican". Only an admin deletes a photo.
