@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  type CustomerInput,
   LIMITS,
-  type VehicleInput,
   customerSearchTokens,
   makeSlug,
+  matchesSearch,
   normalizeText,
+  parseSearch,
   plateKey,
   searchTokens,
+  type CustomerInput,
+  type VehicleInput,
   validateCustomer,
   validateVehicle,
   vehicleSearchTokens,
@@ -164,5 +166,46 @@ describe("validateVehicle", () => {
     expect(validateVehicle({ ...vehicle, mileage: 0 }, now)).toEqual({});
     expect(validateVehicle({ ...vehicle, mileage: -1 }, now).mileage).toBeDefined();
     expect(validateVehicle({ ...vehicle, mileage: 1.5 }, now).mileage).toBeDefined();
+  });
+});
+
+describe("parseSearch and matchesSearch", () => {
+  const found = (tokens: string[], text: string) => {
+    const search = parseSearch(text);
+    return search !== null && matchesSearch(tokens, search);
+  };
+  const vehicle = vehicleSearchTokens({
+    plate: "MS AB-123",
+    make: "Škoda",
+    model: "Octavia",
+    vin: "TMBAG7NE0E0000001",
+  });
+  const customer = customerSearchTokens({
+    name: "Janez Novak",
+    phone: "031 333 967",
+    email: "",
+    town: "Rakičan",
+    taxNumber: "",
+  });
+
+  it.each([
+    "MSAB123",
+    "ms ab-123",
+    "ms ab",
+    "skoda",
+    "Octavia škoda",
+    "TMBAG7NE0E0000001",
+    "E0000001",
+  ])("finds a vehicle by %s", (text) => expect(found(vehicle, text)).toBe(true));
+
+  it.each(["novak janez", "jan", "031333967", "031 333", "novak rakičan", "Janez N"])(
+    "finds a customer by %s",
+    (text) => expect(found(customer, text)).toBe(true),
+  );
+
+  it("needs every word to fit, and at least two characters", () => {
+    expect(found(customer, "janez kovač")).toBe(false);
+    expect(parseSearch(" a ")).toBeNull();
+    expect(parseSearch("--")).toBeNull();
   });
 });
