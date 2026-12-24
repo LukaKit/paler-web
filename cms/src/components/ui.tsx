@@ -60,7 +60,7 @@ interface TextFieldProps {
   /** A text area with this many rows instead of a single line. */
   rows?: number;
   type?: "text" | "email" | "tel" | "date";
-  inputMode?: "numeric";
+  inputMode?: "numeric" | "decimal";
   /** Values offered while typing; anything else may be typed too. */
   suggestions?: string[];
 }

@@ -13,6 +13,9 @@ import { NoAccessPage } from "./pages/NoAccessPage";
 import { PagesListPage } from "./pages/PagesListPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { SheetEditPage } from "./pages/SheetEditPage";
+import { SheetPrintPage } from "./pages/SheetPrintPage";
+import { SheetsPage } from "./pages/SheetsPage";
 import { VehicleEditPage } from "./pages/VehicleEditPage";
 import { VehiclesPage } from "./pages/VehiclesPage";
 
@@ -21,7 +24,8 @@ const NewsEditPage = lazy(() => import("./pages/NewsEditPage"));
 const PageEditPage = lazy(() => import("./pages/PageEditPage"));
 
 /** Screens of the sections that are built; the others still show a placeholder. */
-const SCREENS: Record<string, { list: ReactElement; edit?: ReactElement }> = {
+const SCREENS: Record<string, { list: ReactElement; edit?: ReactElement; print?: ReactElement }> = {
+  "/nalogi": { list: <SheetsPage />, edit: <SheetEditPage />, print: <SheetPrintPage /> },
   "/stranke": { list: <CustomersPage />, edit: <CustomerEditPage /> },
   "/vozila": { list: <VehiclesPage />, edit: <VehicleEditPage /> },
   "/novice": { list: <NewsListPage />, edit: <NewsEditPage /> },
@@ -68,6 +72,7 @@ export default function App() {
                   }
                 />
               ) : null}
+              {screen?.print ? <Route path=":id/natisni" element={screen.print} /> : null}
             </Route>
           );
         })}

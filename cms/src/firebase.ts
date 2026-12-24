@@ -1,9 +1,10 @@
 import { type FirebaseApp, type FirebaseOptions, initializeApp } from "firebase/app";
 import { type Auth, connectAuthEmulator, getAuth } from "firebase/auth";
 import { type Firestore, connectFirestoreEmulator, getFirestore } from "firebase/firestore";
+import { type Functions, connectFunctionsEmulator, getFunctions } from "firebase/functions";
 import { type FirebaseStorage, connectStorageEmulator, getStorage } from "firebase/storage";
 
-import { DEMO_PROJECT, EMULATOR_PORTS } from "@paler/shared";
+import { DEMO_PROJECT, EMULATOR_PORTS, REGION } from "@paler/shared";
 
 // Locally (Vite dev server, or the production build served by the Hosting emulator) the app
 // runs against the emulators with the demo project, so no real Firebase config or
@@ -24,6 +25,7 @@ export interface Firebase {
   auth: Auth;
   db: Firestore;
   storage: FirebaseStorage;
+  functions: Functions;
 }
 
 async function loadConfig(): Promise<FirebaseOptions> {
@@ -42,14 +44,19 @@ export function getFirebase(): Promise<Firebase> {
     const auth = getAuth(app);
     const db = getFirestore(app);
     const storage = getStorage(app);
+    // Without a connection, say so after half a minute (the default is ten minutes).
+    storage.maxUploadRetryTime = 30_000;
+    storage.maxOperationRetryTime = 30_000;
+    const functions = getFunctions(app, REGION);
     if (emulatorsEnabled) {
       connectAuthEmulator(auth, `http://127.0.0.1:${EMULATOR_PORTS.auth}`, {
         disableWarnings: true,
       });
       connectFirestoreEmulator(db, "127.0.0.1", EMULATOR_PORTS.firestore);
       connectStorageEmulator(storage, "127.0.0.1", EMULATOR_PORTS.storage);
+      connectFunctionsEmulator(functions, "127.0.0.1", EMULATOR_PORTS.functions);
     }
-    return { app, auth, db, storage };
+    return { app, auth, db, storage, functions };
   });
   return firebase;
 }

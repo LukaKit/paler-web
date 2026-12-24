@@ -1,11 +1,27 @@
 rules_version = '2';
 
-// Skeleton (KICKOFF step 1): everything is closed until step 2 adds public website images
-// and staff-only work-sheet photos, with emulator tests.
+// Work-sheet photos: staff only, never public. Limits repeat shared/src/work-sheets.ts.
+// Everything else is closed (website photos are static files in the repository).
 service firebase.storage {
   match /b/{bucket}/o {
-    match /{allPaths=**} {
-      allow read, write: if false;
+    function hasRole(role) {
+      return request.auth != null && request.auth.token.get(role, false) == true;
+    }
+    function isAdmin() {
+      return hasRole('admin');
+    }
+    function workshop() {
+      return isAdmin() || hasRole('mechanic');
+    }
+
+    match /workSheets/{sheetId}/{fileName} {
+      allow read: if workshop();
+      // `resource == null`: a photo is never replaced, only added.
+      allow create: if workshop() && resource == null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType in ['image/webp', 'image/jpeg']
+        && fileName.matches('[a-zA-Z0-9-]{16,64}[.](webp|jpg)');
+      allow delete: if isAdmin();
     }
   }
 }

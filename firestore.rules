@@ -6,8 +6,7 @@ rules_version = '2';
 // content with the Admin SDK, which these rules don't affect.
 //
 // Open so far (KICKOFF step 2): website content (news, pages, settings), customers,
-// vehicles, carMakes. Work sheets follow once their fields are decided; until then they
-// stay closed, like every collection without a match below.
+// vehicles, carMakes, workSheets. Every collection without a match below stays closed.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -202,6 +201,56 @@ service cloud.firestore {
       allow update: if workshop() && validVehicle(request.resource.data)
         && stampedUpdate(request.resource.data);
       allow delete: if isAdmin();
+    }
+
+    // ---- Work sheets -------------------------------------------------------------------
+    // Created only by the createWorkSheet function (number, copies of customer and vehicle).
+    // A sheet that was picked up or cancelled is changed by an admin only. Sheets are business
+    // records: nobody deletes them, a wrong one gets the status "preklican".
+
+    function day(value) {
+      return value is string && (value == '' || value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'));
+    }
+    function validSheetCustomer(c) {
+      return c is map && exactKeys(c, ['type', 'name', 'phone', 'email', 'street', 'postcode',
+          'town', 'taxNumber'])
+        && c.type in ['oseba', 'podjetje'] && text(c.name, 120) && str(c.phone, 40)
+        && str(c.email, 120) && str(c.street, 120) && str(c.postcode, 10) && str(c.town, 60)
+        && str(c.taxNumber, 20);
+    }
+    function validSheetVehicle(v) {
+      return v is map && exactKeys(v, ['plate', 'make', 'model', 'year', 'vin'])
+        && text(v.plate, 15) && str(v.make, 60) && str(v.model, 80)
+        && intOrNull(v.year, 1900, request.time.year() + 1) && str(v.vin, 17);
+    }
+    function validWorkSheet(d) {
+      return exactKeys(d, ['number', 'status', 'customerId', 'vehicleId', 'customer', 'vehicle',
+          'receivedOn', 'promisedOn', 'finishedOn', 'mileage', 'request', 'findings',
+          'workDone', 'parts', 'labour', 'note', 'photos', 'search', 'createdAt', 'createdBy',
+          'updatedAt', 'updatedBy'])
+        && d.status in ['odprt', 'v_delu', 'caka', 'zakljucen', 'prevzet', 'preklican']
+        && validSheetCustomer(d.customer)
+        && validSheetVehicle(d.vehicle)
+        && day(d.receivedOn) && d.receivedOn != '' && day(d.promisedOn) && day(d.finishedOn)
+        && intOrNull(d.mileage, 0, 3000000)
+        && str(d.request, 5000) && str(d.findings, 5000) && str(d.workDone, 5000)
+        && str(d.note, 5000)
+        && d.parts is list && d.parts.size() <= 100
+        && d.labour is list && d.labour.size() <= 50
+        && d.photos is list && d.photos.size() <= 30
+        && tokens(d.search);
+    }
+    function sameSheet(d) {
+      return d.number == resource.data.number && d.customerId == resource.data.customerId
+        && d.vehicleId == resource.data.vehicleId;
+    }
+
+    match /workSheets/{sheetId} {
+      allow read: if workshop();
+      allow update: if workshop()
+        && (isAdmin() || !(resource.data.status in ['prevzet', 'preklican']))
+        && validWorkSheet(request.resource.data) && sameSheet(request.resource.data)
+        && stampedUpdate(request.resource.data);
     }
 
     // ---- Car makes and models catalogue ----------------------------------------------
