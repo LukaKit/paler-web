@@ -1,12 +1,12 @@
-import { useRef, useState } from "react";
+import { type ChangeEvent, useRef, useState } from "react";
 
 import { SHEET_LIMITS, type SheetPhoto } from "@paler/shared";
 
 import { addPhoto, deletePhoto, describePhoto, photoUrl } from "../sheet-store";
-import { saveErrorMessage } from "../use-content-form";
+import { UserError, saveErrorMessage } from "../use-content-form";
 import { useLoaded } from "../use-loaded";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { Card, inputClass, secondaryButton } from "./ui";
+import { Card, inputClass, primaryButton, secondaryButton } from "./ui";
 
 /** Photos of the vehicle (damage on arrival). Every change here is saved at once. */
 export function SheetPhotos(props: {
@@ -21,29 +21,51 @@ export function SheetPhotos(props: {
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState<SheetPhoto | null>(null);
-  const input = useRef<HTMLInputElement>(null);
+  // Photos that failed to upload stay here for another try: one taken with the camera from the
+  // browser is usually not in the phone's gallery.
+  const [waiting, setWaiting] = useState<File[]>([]);
+  const camera = useRef<HTMLInputElement>(null);
+  const gallery = useRef<HTMLInputElement>(null);
 
-  async function run(text: string, action: () => Promise<SheetPhoto[]>) {
+  /** Returns what went wrong, if anything. */
+  async function run(text: string, action: () => Promise<SheetPhoto[]>): Promise<unknown> {
     setError("");
     setProgress(text);
     try {
       setPhotos(await action());
-      return true;
+      return null;
     } catch (caught) {
       console.error(caught);
       setError(saveErrorMessage(caught));
-      return false;
+      return caught;
     } finally {
       setProgress("");
     }
   }
 
   async function upload(files: File[]) {
+    setWaiting([]);
     for (const [index, file] of files.entries()) {
       const text = `Nalagam ${index + 1} od ${files.length} …`;
-      if (!(await run(text, () => addPhoto(sheetId, file, props.plate)))) return;
+      const failure = await run(text, () => addPhoto(sheetId, file, props.plate));
+      if (failure) {
+        // A file that can't be used (UserError) would only fail again.
+        setWaiting(files.slice(failure instanceof UserError ? index + 1 : index));
+        return;
+      }
     }
   }
+
+  const picker = {
+    type: "file",
+    accept: "image/*",
+    hidden: true,
+    onChange(event: ChangeEvent<HTMLInputElement>) {
+      const files = [...(event.target.files ?? [])];
+      event.target.value = "";
+      if (files.length) void upload([...waiting, ...files]);
+    },
+  };
 
   return (
     <Card title="Fotografije">
@@ -94,26 +116,28 @@ export function SheetPhotos(props: {
       )}
       {locked ? null : (
         <>
-          <input
-            ref={input}
-            type="file"
-            accept="image/*"
-            multiple
-            hidden
-            onChange={(event) => {
-              const files = [...(event.target.files ?? [])];
-              event.target.value = "";
-              void upload(files);
-            }}
-          />
-          <button
-            type="button"
-            disabled={Boolean(progress)}
-            onClick={() => input.current?.click()}
-            className={secondaryButton}
-          >
-            Dodaj fotografije
-          </button>
+          {/* `capture` opens the rear camera at once; without it the phone offers its files. */}
+          <input ref={camera} {...picker} capture="environment" />
+          <input ref={gallery} {...picker} multiple />
+          <div className="flex flex-wrap gap-3">
+            {/* Only on touch devices: a computer ignores `capture`. */}
+            <button
+              type="button"
+              disabled={Boolean(progress)}
+              onClick={() => camera.current?.click()}
+              className={`${primaryButton} pointer-fine:hidden`}
+            >
+              Fotografiraj
+            </button>
+            <button
+              type="button"
+              disabled={Boolean(progress)}
+              onClick={() => gallery.current?.click()}
+              className={secondaryButton}
+            >
+              Dodaj fotografije
+            </button>
+          </div>
         </>
       )}
       <p role="status" className="text-muted empty:hidden">
@@ -123,6 +147,17 @@ export function SheetPhotos(props: {
         <p role="alert" className="text-danger">
           {error}
         </p>
+      ) : null}
+      {waiting.length && !progress ? (
+        <div>
+          <p className="mb-2">
+            Še ni naloženo: {waiting.length}. Ne zapuščajte strani, sicer bodo te fotografije
+            izgubljene.
+          </p>
+          <button type="button" onClick={() => void upload(waiting)} className={secondaryButton}>
+            Naloži znova
+          </button>
+        </div>
       ) : null}
       {deleting ? (
         <ConfirmDialog
