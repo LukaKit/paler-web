@@ -5,6 +5,7 @@ import { useAuth } from "./auth";
 import { Layout } from "./Layout";
 import { LoadState, secondaryButton } from "./components/ui";
 import { navigationFor } from "./navigation";
+import { CataloguePage } from "./pages/CataloguePage";
 import { CustomerEditPage } from "./pages/CustomerEditPage";
 import { CustomersPage } from "./pages/CustomersPage";
 import { LoginPage } from "./pages/LoginPage";
@@ -75,6 +76,9 @@ export default function App() {
             </Route>
           );
         })}
+        {session.roles.includes("admin") ? (
+          <Route path="/vozila/sifrant" element={<CataloguePage />} />
+        ) : null}
         <Route path="*" element={<Navigate to={items[0].to} replace />} />
       </Route>
     </Routes>

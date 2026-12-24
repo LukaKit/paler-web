@@ -12,6 +12,7 @@ import {
   limit,
   orderBy,
   query,
+  runTransaction,
   startAfter,
   updateDoc,
   where,
@@ -25,12 +26,14 @@ import {
   type Vehicle,
   type VehicleInput,
   customerSearchTokens,
+  makeSlug,
   matchesSearch,
   parseSearch,
   plateKey,
   vehicleSearchTokens,
 } from "@paler/shared";
 
+import { type Make, mergeMakes } from "./catalogue";
 import { getFirebase } from "./firebase";
 import { patient } from "./patient";
 import { stamp } from "./stamp";
@@ -325,23 +328,43 @@ export async function deleteVehicle(id: string): Promise<void> {
 
 // ---- Makes and models ------------------------------------------------------------------------
 
-let makes: Promise<Pick<CarMake, "name" | "models">[]> | undefined;
+let makes: Promise<Make[]> | undefined;
 
-/** The makes catalogue; read once per visit, it hardly ever changes. */
-export function loadMakes(): Promise<Pick<CarMake, "name" | "models">[]> {
-  makes ??= getFirebase()
-    .then(({ db }) =>
+/** The starting list with everything added later; read once per visit, it hardly ever changes. */
+export function loadMakes(): Promise<Make[]> {
+  makes ??= Promise.all([
+    import("./car-makes.json"),
+    getFirebase().then(({ db }) =>
       patient(() => getDocs(query(collection(db, COLLECTIONS.carMakes), limit(500)))),
-    )
-    .then(({ docs }) =>
-      docs
-        .map((item) => item.data() as CarMake)
-        .map(({ name, models }) => ({ name, models: [...models].sort(compare) }))
-        .sort((a, b) => compare(a.name, b.name)),
+    ),
+  ])
+    .then(([base, { docs }]) =>
+      mergeMakes(
+        Object.entries(base.default).map(([name, models]) => ({ name, models })),
+        docs.map((item) => item.data() as CarMake),
+      ),
     )
     .catch((error: unknown) => {
       makes = undefined;
       throw error;
     });
   return makes;
+}
+
+/** Adds models found online; what is already in the catalogue stays. */
+export async function addModels(added: Make[]): Promise<void> {
+  const { db } = await getFirebase();
+  const stamps = await stamp();
+  try {
+    for (const { name, models } of added) {
+      const target = doc(db, COLLECTIONS.carMakes, makeSlug(name));
+      await runTransaction(db, async (transaction) => {
+        const saved = (await transaction.get(target)).data() as CarMake | undefined;
+        const [merged] = mergeMakes([{ name, models: saved?.models ?? [] }], [{ name, models }]);
+        transaction.set(target, { ...merged, source: "online", ...stamps });
+      });
+    }
+  } finally {
+    makes = undefined;
+  }
 }

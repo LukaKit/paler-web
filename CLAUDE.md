@@ -84,8 +84,8 @@ sheets), names, enums and limits in `shared/src/collections.ts`.
   required. An organisation is a legal-entity customer with many vehicles.
 - `vehicles` (decided 2026-12-19): plate, make, model, year, VIN, mileage, and one current
   owner (`customerId`). Work sheets keep their own copy of the owner at the time.
-- `carMakes`: the makes and models catalogue, stored locally, updated from an online source
-  with a button in the staff app.
+- `carMakes`: models added to the makes and models catalogue with a button in the staff app; the
+  starting list is `cms/src/car-makes.json`.
 - `contactMessages`: written only by the contact-form function (if there is a contact form).
 - `users`: staff profiles; roles are custom claims.
 Every image needs alt text. Prices are integers in cents.
