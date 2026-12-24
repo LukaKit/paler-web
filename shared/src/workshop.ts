@@ -152,6 +152,32 @@ export function vehicleSearchTokens(
   return searchTokens(plateKey(vehicle.plate), vehicle.make, vehicle.model, vin, vin.slice(-8));
 }
 
+/**
+ * What the staff typed, prepared for searching. The words match in any order; `joined` is
+ * everything together, because plates and phone numbers are often typed with spaces or
+ * dashes ("ms ab-123", "031 333 967"). Null when there is too little to search for.
+ */
+export function parseSearch(text: string): { words: string[]; joined: string } | null {
+  const all = normalizeText(text)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+  const joined = all.join("").slice(0, MAX_PREFIX);
+  if (joined.length < 2) return null;
+  // Single letters have no token of their own (tokens start at 2 characters).
+  const words = all.filter((word) => word.length > 1).map((word) => word.slice(0, MAX_PREFIX));
+  return { words, joined };
+}
+
+/** Whether a document with these search tokens fits everything that was typed. */
+export function matchesSearch(
+  tokens: readonly string[],
+  { words, joined }: { words: string[]; joined: string },
+): boolean {
+  return (
+    tokens.includes(joined) || (words.length > 0 && words.every((word) => tokens.includes(word)))
+  );
+}
+
 /** Document ID for a make: "Mercedes-Benz" → "mercedes-benz", "Škoda" → "skoda". */
 export function makeSlug(name: string): string {
   return normalizeText(name)

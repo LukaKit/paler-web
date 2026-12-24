@@ -5,12 +5,16 @@ import { useAuth } from "./auth";
 import { Layout } from "./Layout";
 import { LoadState } from "./components/ui";
 import { navigationFor } from "./navigation";
+import { CustomerEditPage } from "./pages/CustomerEditPage";
+import { CustomersPage } from "./pages/CustomersPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NewsListPage } from "./pages/NewsListPage";
 import { NoAccessPage } from "./pages/NoAccessPage";
 import { PagesListPage } from "./pages/PagesListPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { VehicleEditPage } from "./pages/VehicleEditPage";
+import { VehiclesPage } from "./pages/VehiclesPage";
 
 // The text editor is large; it is loaded only when a text is edited.
 const NewsEditPage = lazy(() => import("./pages/NewsEditPage"));
@@ -18,6 +22,8 @@ const PageEditPage = lazy(() => import("./pages/PageEditPage"));
 
 /** Screens of the sections that are built; the others still show a placeholder. */
 const SCREENS: Record<string, { list: ReactElement; edit?: ReactElement }> = {
+  "/stranke": { list: <CustomersPage />, edit: <CustomerEditPage /> },
+  "/vozila": { list: <VehiclesPage />, edit: <VehicleEditPage /> },
   "/novice": { list: <NewsListPage />, edit: <NewsEditPage /> },
   "/strani": { list: <PagesListPage />, edit: <PageEditPage /> },
   "/nastavitve": { list: <SettingsPage /> },

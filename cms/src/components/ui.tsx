@@ -60,15 +60,20 @@ interface TextFieldProps {
   /** A text area with this many rows instead of a single line. */
   rows?: number;
   type?: "text" | "email" | "tel" | "date";
+  inputMode?: "numeric";
+  /** Values offered while typing; anything else may be typed too. */
+  suggestions?: string[];
 }
 
 export function TextField(props: TextFieldProps) {
-  const { id, label, value, onChange, error, hint, max, rows, type = "text" } = props;
+  const { id, label, value, onChange, error, hint, max, rows, type = "text", suggestions } = props;
   const described = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ");
   const common = {
     id,
     value,
     className: inputClass,
+    // Records of customers: the browser must not offer the staff's own details.
+    autoComplete: "off",
     "aria-invalid": error ? true : undefined,
     "aria-describedby": described || undefined,
   };
@@ -80,8 +85,21 @@ export function TextField(props: TextFieldProps) {
       {rows ? (
         <textarea {...common} rows={rows} onChange={(event) => onChange(event.target.value)} />
       ) : (
-        <input {...common} type={type} onChange={(event) => onChange(event.target.value)} />
+        <input
+          {...common}
+          type={type}
+          inputMode={props.inputMode}
+          list={suggestions ? `${id}-predlogi` : undefined}
+          onChange={(event) => onChange(event.target.value)}
+        />
       )}
+      {suggestions ? (
+        <datalist id={`${id}-predlogi`}>
+          {suggestions.map((suggestion) => (
+            <option key={suggestion} value={suggestion} />
+          ))}
+        </datalist>
+      ) : null}
       <FieldError id={`${id}-error`}>{error}</FieldError>
       {hint ? (
         <p id={`${id}-hint`} className="mt-1 text-sm text-muted">
