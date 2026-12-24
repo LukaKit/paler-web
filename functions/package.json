@@ -9,8 +9,8 @@
     "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=cjs --sourcemap --outfile=lib/index.js --external:firebase-admin --external:firebase-functions",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
     "lint": "eslint .",
-    "test": "firebase emulators:exec --config ../firebase.test.json --only firestore,storage --project demo-paler \"vitest run\"",
-    "test:watch": "firebase emulators:exec --config ../firebase.test.json --only firestore,storage --project demo-paler \"vitest\""
+    "test": "TMPDIR=$(mktemp -d) firebase emulators:exec --config ../firebase.test.json --only firestore,storage --project demo-paler \"vitest run\"",
+    "test:watch": "TMPDIR=$(mktemp -d) firebase emulators:exec --config ../firebase.test.json --only firestore,storage --project demo-paler \"vitest\""
   },
   "dependencies": {
     "firebase-admin": "^13.10.0",

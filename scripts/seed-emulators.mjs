@@ -1,6 +1,6 @@
 // Seeds the local Firebase emulators with test staff users (one per role), the website
-// settings, sample customers and vehicles (all marked "(primer)", invented) and a few car
-// makes. Sample news and work sheets come once their fields are decided.
+// settings, sample customers, vehicles and work sheets (all marked "(primer)", invented) and a few car
+// makes.
 // Emulator-only: it points the Admin SDK at the local emulators and refuses non-demo projects.
 // Existing documents and users are left alone, so re-running never overwrites local edits.
 //
@@ -249,6 +249,8 @@ for (const [id, customer] of Object.entries(customers)) {
   };
 }
 
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Ljubljana" }).format(new Date());
+
 const vehicles = {
   "primer-kombi": {
     plate: "MS PR-001",
@@ -303,6 +305,53 @@ for (const [name, models] of Object.entries(makes)) {
     updatedBy: seeder,
   };
 }
+
+const year = Number(today.slice(0, 4));
+const sheets = [
+  {
+    vehicle: "primer-osebni",
+    status: "zakljucen",
+    finishedOn: today,
+    request: "Redni servis, menjava olja in filtrov.",
+    findings: "Zadnje zavorne ploščice so obrabljene, kmalu za menjavo.",
+    workDone: "Zamenjani olje, oljni in zračni filter.",
+    parts: [
+      { name: "Motorno olje 5W-30", code: "", quantity: 4.5, unit: "l" },
+      { name: "Oljni filter", code: "PRIMER-01", quantity: 1, unit: "kos" },
+    ],
+    labour: [{ description: "Redni servis", hours: 1.5 }],
+  },
+  { vehicle: "primer-kombi", status: "v_delu", request: "Ropotanje pri zaviranju." },
+  { vehicle: "primer-tovornjak", status: "odprt", request: "Sveti lučka za motor." },
+];
+sheets.forEach(({ vehicle: vehicleId, ...sheet }, index) => {
+  const vehicle = vehicles[vehicleId];
+  const number = shared.sheetNumber(year, index + 1);
+  const copies = {
+    customer: shared.sheetCustomer(customers[vehicle.customerId]),
+    vehicle: shared.sheetVehicle(vehicle),
+  };
+  docs[`workSheets/primer-${index + 1}`] = {
+    number,
+    vehicleId,
+    customerId: vehicle.customerId,
+    ...copies,
+    receivedOn: today,
+    promisedOn: "",
+    finishedOn: "",
+    mileage: vehicle.mileage,
+    findings: "",
+    workDone: "",
+    parts: [],
+    labour: [],
+    note: "",
+    photos: [],
+    ...sheet,
+    search: shared.sheetSearchTokens({ number, ...copies }),
+    ...stamps(),
+  };
+});
+docs[`counters/${shared.sheetCounterId(year)}`] = { last: sheets.length };
 
 let created = 0;
 for (const [path, data] of Object.entries(docs)) {
