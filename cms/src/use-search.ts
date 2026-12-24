@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { patient } from "./patient";
 import type { Cursor, Results } from "./workshop-store";
 
 /** Results for a search text (`find` must be stable; a new one loads again): waits until typing stops and ignores answers that come late. */
@@ -19,7 +20,7 @@ export function useSearch<Row>(
     let cancelled = false;
     const timer = setTimeout(
       () => {
-        find(text).then(
+        patient(() => find(text)).then(
           (results) => {
             if (cancelled) return;
             setFound({ text, find, results });
@@ -40,10 +41,11 @@ export function useSearch<Row>(
   }, [text, find]);
 
   async function more() {
-    if (!found?.results.next || loadingMore) return;
+    const next = found?.results.next;
+    if (!next || loadingMore) return;
     setLoadingMore(true);
     try {
-      const page = await find(found.text, found.results.next);
+      const page = await patient(() => find(found.text, next));
       setFound((current) =>
         current?.text === found.text && current.find === found.find
           ? {

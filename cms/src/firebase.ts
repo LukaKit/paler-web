@@ -1,10 +1,14 @@
 import { type FirebaseApp, type FirebaseOptions, initializeApp } from "firebase/app";
 import { type Auth, connectAuthEmulator, getAuth } from "firebase/auth";
-import { type Firestore, connectFirestoreEmulator, getFirestore } from "firebase/firestore";
+// The "lite" SDK: every read and write is a plain request. The full one keeps a streaming channel
+// open, and when that dies silently (sleep, change of network) every read waits forever.
+import { type Firestore, connectFirestoreEmulator, getFirestore } from "firebase/firestore/lite";
 import { type Functions, connectFunctionsEmulator, getFunctions } from "firebase/functions";
 import { type FirebaseStorage, connectStorageEmulator, getStorage } from "firebase/storage";
 
 import { DEMO_PROJECT, EMULATOR_PORTS, REGION } from "@paler/shared";
+
+import { patient } from "./patient";
 
 // Locally (Vite dev server, or the production build served by the Hosting emulator) the app
 // runs against the emulators with the demo project, so no real Firebase config or
@@ -30,7 +34,7 @@ export interface Firebase {
 
 async function loadConfig(): Promise<FirebaseOptions> {
   if (emulatorsEnabled) return demoConfig;
-  const response = await fetch("/__/firebase/init.json");
+  const response = await fetch("/__/firebase/init.json", { signal: AbortSignal.timeout(10_000) });
   if (!response.ok) throw new Error(`Firebase config: ${response.status}`);
   return (await response.json()) as FirebaseOptions;
 }
@@ -39,7 +43,7 @@ let firebase: Promise<Firebase> | undefined;
 
 /** Firebase, started once; connected to the emulators locally. */
 export function getFirebase(): Promise<Firebase> {
-  firebase ??= loadConfig().then((config) => {
+  firebase ??= patient(loadConfig).then((config) => {
     const app = initializeApp(config);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -58,5 +62,7 @@ export function getFirebase(): Promise<Firebase> {
     }
     return { app, auth, db, storage, functions };
   });
+  // A failed start is not kept, so the next call tries again.
+  firebase.catch(() => (firebase = undefined));
   return firebase;
 }

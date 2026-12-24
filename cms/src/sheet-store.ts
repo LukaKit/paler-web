@@ -9,7 +9,7 @@ import {
   query,
   runTransaction,
   where,
-} from "firebase/firestore";
+} from "firebase/firestore/lite";
 import { httpsCallable } from "firebase/functions";
 import { deleteObject, getDownloadURL, ref, uploadBytes } from "firebase/storage";
 
