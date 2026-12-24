@@ -6,8 +6,8 @@
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
       {
-        "source": "/admin/**",
-        "destination": "/admin/index.html"
+        "source": "/pisarna/**",
+        "destination": "/pisarna/index.html"
       }
     ],
     "headers": [
@@ -34,7 +34,7 @@
         ]
       },
       {
-        "source": "/admin/assets/**",
+        "source": "/pisarna/assets/**",
         "headers": [
           {
             "key": "Cache-Control",
@@ -43,7 +43,7 @@
         ]
       },
       {
-        "source": "/admin/**",
+        "source": "/pisarna/**",
         "headers": [
           {
             "key": "X-Robots-Tag",

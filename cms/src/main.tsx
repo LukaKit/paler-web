@@ -7,7 +7,9 @@ import { AuthProvider } from "./auth";
 import "./index.css";
 
 // A data router, because only that can warn about unsaved changes (useBlocker in SaveBar).
-const router = createBrowserRouter([{ path: "*", element: <App /> }], { basename: "/admin" });
+const router = createBrowserRouter([{ path: "*", element: <App /> }], {
+  basename: import.meta.env.BASE_URL,
+});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

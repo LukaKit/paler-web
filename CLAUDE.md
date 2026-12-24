@@ -32,7 +32,7 @@ decide it yourself.
 /web        React + TypeScript — public site, built with Vite and React Router v7
             (framework mode) with every public route prerendered to static HTML at
             build time; content read from Firestore during the build
-/cms        Staff app under /admin — our own client-side React + TypeScript app (Vite,
+/cms        Staff app under /pisarna — our own client-side React + TypeScript app (Vite,
             Tailwind, React Router), **no FireCMS**: the CMS for news and site content
             and the work sheets in one app with one login
 /functions  Cloud Functions (TypeScript) — contact form (if wanted), work-sheet numbering,
@@ -50,7 +50,8 @@ firebase.json, firestore.rules, storage.rules, firestore.indexes.json
   (no FireCMS or other CMS framework): Slovenian UI, forms with validation, image upload
   with resize to WebP and required alt text, a rich-text editor for news bodies (pick a
   small, maintained library and ask before adding it). It is never prerendered
-  and never indexed (`noindex`, disallowed in `robots.txt`). Work sheets must work well on a
+  and never indexed (`noindex` header; its address is
+  not listed in `robots.txt`). Work sheets must work well on a
   tablet or phone in the workshop: large touch targets, readable in bright light.
 - **Firebase project:** a single production project. Its ID lives only in the
   `FIREBASE_PROJECT` GitHub variable. `.firebaserc` points at the emulator-only
@@ -59,7 +60,7 @@ firebase.json, firestore.rules, storage.rules, firestore.indexes.json
 - **Region:** Firestore, Storage and Cloud Functions all in `europe-west3` (Frankfurt). Every
   function must declare `region: "europe-west3"`. The Firestore location cannot be changed
   after creation — never create a database in another region.
-- **Hosting:** Firebase Hosting serves the prerendered site and the staff app (`/admin`).
+- **Hosting:** Firebase Hosting serves the prerendered site and the staff app (`/pisarna`).
 - **Auth:** Firebase Authentication, email/password, for staff only. The public site has no
   logins. Roles are custom claims (proposal, confirm in the kickoff): `admin` (everything,
   users, deletions), `editor` (news and site content), `mechanic` (work sheets).

@@ -1,4 +1,10 @@
-import { type User, onIdTokenChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import {
+  type User,
+  onIdTokenChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signOut,
+} from "firebase/auth";
 import { type ReactNode, createContext, useContext, useEffect, useState } from "react";
 
 import { type Role, rolesFromClaims } from "@paler/shared";
@@ -15,6 +21,8 @@ interface AuthApi {
   session: Session;
   signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
+  /** Firebase sends an email with a link for choosing a new password. */
+  resetPassword(email: string): Promise<void>;
 }
 
 const AuthContext = createContext<AuthApi | null>(null);
@@ -60,6 +68,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async signOut() {
       const { auth } = await getFirebase();
       await signOut(auth);
+    },
+    async resetPassword(email) {
+      const { auth } = await getFirebase();
+      auth.languageCode = "sl";
+      // After the new password is set, the page links back to this login.
+      const url = new URL(import.meta.env.BASE_URL, window.location.origin).href;
+      await sendPasswordResetEmail(auth, email.trim(), { url });
     },
   };
 

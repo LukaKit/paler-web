@@ -4,7 +4,7 @@
 // Emulator-only: it points the Admin SDK at the local emulators and refuses non-demo projects.
 // Existing documents and users are left alone, so re-running never overwrites local edits.
 //
-// Test logins for http://localhost:5274/admin/ (and http://127.0.0.1:5202/admin/):
+// Test logins for http://localhost:5274/pisarna/ (and http://127.0.0.1:5202/pisarna/):
 //   all roles:      skrbnik@paler.test  / paler-test-123
 //   editor only:    urednik@paler.test  / paler-test-123  (website content)
 //   mechanic only:  mehanik@paler.test  / paler-test-123  (work sheets)
