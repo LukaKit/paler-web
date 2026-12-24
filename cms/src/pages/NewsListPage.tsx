@@ -3,6 +3,7 @@ import { Link } from "react-router";
 
 import { LoadState, PageTitle, primaryButton, secondaryButton } from "../components/ui";
 import { type NewsCursor, type NewsRow, listNews } from "../content-store";
+import { patient } from "../patient";
 
 export function NewsListPage() {
   const [rows, setRows] = useState<NewsRow[]>([]);
@@ -11,7 +12,7 @@ export function NewsListPage() {
 
   useEffect(() => {
     let cancelled = false;
-    listNews().then(
+    patient(() => listNews()).then(
       (page) => {
         if (cancelled) return;
         setRows(page.rows);
@@ -32,7 +33,7 @@ export function NewsListPage() {
     if (!next) return;
     setState("loading");
     try {
-      const page = await listNews(next);
+      const page = await patient(() => listNews(next));
       setRows((current) => [...current, ...page.rows]);
       setNext(page.next);
       setState("ready");

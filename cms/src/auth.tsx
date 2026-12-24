@@ -10,6 +10,7 @@ import { type ReactNode, createContext, useContext, useEffect, useState } from "
 import { type Role, rolesFromClaims } from "@paler/shared";
 
 import { getFirebase } from "./firebase";
+import { patient } from "./patient";
 
 export type Session =
   | { state: "loading" }
@@ -33,6 +34,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
     let cancelled = false;
+    function failed(error: unknown) {
+      console.error(error);
+      // Someone already working keeps the screen (and what they typed).
+      setSession((current) =>
+        current.state === "loading"
+          ? { state: "error", message: "Povezave s strežnikom ni bilo mogoče vzpostaviti." }
+          : current,
+      );
+    }
     getFirebase()
       .then(({ auth }) => {
         if (cancelled) return;
@@ -42,17 +52,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setSession({ state: "signedOut" });
             return;
           }
-          const token = await user.getIdTokenResult();
-          setSession({ state: "signedIn", user, roles: rolesFromClaims(token.claims) });
+          try {
+            const token = await patient(() => user.getIdTokenResult());
+            setSession({ state: "signedIn", user, roles: rolesFromClaims(token.claims) });
+          } catch (error) {
+            failed(error);
+          }
         });
       })
-      .catch((error: unknown) => {
-        console.error(error);
-        setSession({
-          state: "error",
-          message: "Povezave s strežnikom ni bilo mogoče vzpostaviti.",
-        });
-      });
+      .catch(failed);
     return () => {
       cancelled = true;
       unsubscribe?.();

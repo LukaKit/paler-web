@@ -1,9 +1,9 @@
-import { type ReactElement, Suspense, lazy } from "react";
+import { type ReactElement, Suspense, lazy, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
 
 import { useAuth } from "./auth";
 import { Layout } from "./Layout";
-import { LoadState } from "./components/ui";
+import { LoadState, secondaryButton } from "./components/ui";
 import { navigationFor } from "./navigation";
 import { CustomerEditPage } from "./pages/CustomerEditPage";
 import { CustomersPage } from "./pages/CustomersPage";
@@ -37,17 +37,16 @@ export default function App() {
   const { session } = useAuth();
 
   if (session.state === "loading") {
-    return (
-      <p role="status" className="p-6 text-muted">
-        Nalagam …
-      </p>
-    );
+    return <Starting />;
   }
   if (session.state === "error") {
     return (
-      <p role="alert" className="p-6 text-danger">
-        {session.message}
-      </p>
+      <div className="p-6">
+        <p role="alert" className="mb-4 text-danger">
+          {session.message}
+        </p>
+        <ReloadButton />
+      </div>
     );
   }
   if (session.state === "signedOut") return <LoginPage />;
@@ -79,5 +78,30 @@ export default function App() {
         <Route path="*" element={<Navigate to={items[0].to} replace />} />
       </Route>
     </Routes>
+  );
+}
+
+/** Shown while the sign-in is checked; offers a way out if that takes unusually long. */
+function Starting() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 8000);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <div className="p-6">
+      <p role="status" className="mb-4 text-muted">
+        {slow ? "Nalaganje traja dlje kot običajno." : "Nalagam …"}
+      </p>
+      {slow ? <ReloadButton /> : null}
+    </div>
+  );
+}
+
+function ReloadButton() {
+  return (
+    <button type="button" onClick={() => window.location.reload()} className={secondaryButton}>
+      Poskusi znova
+    </button>
   );
 }

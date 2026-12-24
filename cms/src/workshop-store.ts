@@ -15,7 +15,7 @@ import {
   startAfter,
   updateDoc,
   where,
-} from "firebase/firestore";
+} from "firebase/firestore/lite";
 
 import {
   COLLECTIONS,
@@ -32,6 +32,7 @@ import {
 } from "@paler/shared";
 
 import { getFirebase } from "./firebase";
+import { patient } from "./patient";
 import { stamp } from "./stamp";
 import { UserError } from "./use-content-form";
 
@@ -329,7 +330,9 @@ let makes: Promise<Pick<CarMake, "name" | "models">[]> | undefined;
 /** The makes catalogue; read once per visit, it hardly ever changes. */
 export function loadMakes(): Promise<Pick<CarMake, "name" | "models">[]> {
   makes ??= getFirebase()
-    .then(({ db }) => getDocs(query(collection(db, COLLECTIONS.carMakes), limit(500))))
+    .then(({ db }) =>
+      patient(() => getDocs(query(collection(db, COLLECTIONS.carMakes), limit(500)))),
+    )
     .then(({ docs }) =>
       docs
         .map((item) => item.data() as CarMake)

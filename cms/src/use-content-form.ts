@@ -12,8 +12,8 @@ export function saveErrorMessage(error: unknown): string {
   const code = error instanceof FirebaseError ? error.code.replace(/^\w+\//, "") : "";
   if (code === "permission-denied" || code === "unauthorized")
     return "Nimate dovoljenja za to spremembo.";
-  // A function that can't be reached reports "internal".
-  if (["unavailable", "internal", "retry-limit-exceeded"].includes(code))
+  // Without a connection a function reports "internal" and Firestore "unknown".
+  if (["unavailable", "internal", "unknown", "retry-limit-exceeded"].includes(code))
     return "Ni povezave s strežnikom. Preverite internet in poskusite znova.";
   return "Shranjevanje ni uspelo. Poskusite znova.";
 }
