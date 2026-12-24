@@ -10,7 +10,7 @@ import {
   validateSite,
 } from "@paler/shared";
 
-import { PublishNote } from "../components/PublishNote";
+import { PublishNote, PublishStatus } from "../components/PublishNote";
 import { SaveBar } from "../components/SaveBar";
 import {
   Card,
@@ -118,7 +118,7 @@ function SettingsFormView({ initial }: { initial: SettingsForm }) {
           <TextField {...text("legalName")} label="Uradno ime (noga strani)" />
         </Card>
       </div>
-      <SaveBar status={status} message={form.message} dirty={form.dirty}>
+      <SaveBar status={status} message={form.message} dirty={form.dirty} note={<PublishStatus />}>
         <button type="submit" disabled={status === "saving"} className={primaryButton}>
           Shrani
         </button>

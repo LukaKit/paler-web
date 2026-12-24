@@ -156,7 +156,8 @@ node scripts/staff-roles.mjs "$PROJECT_ID" <EMAIL> admin,editor,mechanic
    deleted after a day). On a new project it can't exist yet, so the very first backend deploy
    ends with "could not set up cleanup policy" and must be run once more;
 5. deploys: `frontend` = Hosting (site + CMS), `backend` = Functions + Firestore and Storage
-   rules and indexes, `all` = both;
+   rules and indexes, `all` = both; `content` = the live commit with new content, started by
+   the staff app (`docs/rebuild-on-publish.md`).
 
 ## If a deploy fails on permissions
 

@@ -2,13 +2,16 @@ name: Deploy
 
 # Runs only when triggered manually (by the owner, or by the agent on the owner's order):
 #   gh workflow run deploy.yml --ref main -f target=frontend
+# and with target=content by the staff app after a save (docs/rebuild-on-publish.md): that
+# rebuilds the commit that is already live with the current content. Code that is merged but
+# not deployed yet never goes live this way.
 on:
   workflow_dispatch:
     inputs:
       target:
         description: What to deploy
         type: choice
-        options: [frontend, backend, all]
+        options: [frontend, backend, all, content]
         default: frontend
 
 concurrency:
@@ -44,7 +47,26 @@ jobs:
             exit 1
           fi
 
+      # /version.json on the live site says which commit it was built from.
+      - name: Choose the commit
+        id: commit
+        env:
+          TARGET: ${{ inputs.target }}
+          FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
+        run: |
+          sha="$GITHUB_SHA"
+          if [ "$TARGET" = content ]; then
+            sha=$(curl -fsS --retry 3 "https://$FIREBASE_PROJECT.web.app/version.json" | jq -r .commit)
+            if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "The live site doesn't say which commit it is; run a frontend deploy first."
+              exit 1
+            fi
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.commit.outputs.sha }}
 
       - uses: actions/setup-node@v7
         with:
@@ -56,10 +78,13 @@ jobs:
 
       # Tests run first and need no credentials: they use their own emulators with the
       # demo project (security rules, shared helpers, web helpers).
+      # A content run builds a commit that already passed them.
       - name: Test
+        if: inputs.target != 'content'
         run: npm test
 
       - name: Lint and typecheck
+        if: inputs.target != 'content'
         run: npm run lint && npm run typecheck
 
       # Keyless login via Workload Identity Federation: Google only trusts this workflow file
@@ -85,7 +110,14 @@ jobs:
       - name: Build
         env:
           FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
-        run: npm run build
+          COMMIT: ${{ steps.commit.outputs.sha }}
+        # The time is taken before the content is read: the staff app compares it with the
+        # time of a save to tell whether that save is on the site.
+        run: |
+          content_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          npm run build
+          printf '{"commit":"%s","contentAt":"%s"}\n' "$COMMIT" "$content_at" \
+            > web/build/client/version.json
 
       # Deletes old functions container images after a day, so storage stays in the free tier
       # and deploys stop warning "Unhandled error cleaning up build images". Idempotent.
@@ -93,7 +125,7 @@ jobs:
       # isn't released. On a new project the image repository doesn't exist until the first
       # functions deploy, so that one fails at the end; run the workflow again.
       - name: Cleanup policy for functions images
-        if: inputs.target != 'frontend'
+        if: inputs.target == 'backend' || inputs.target == 'all'
         env:
           FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
         run: |
@@ -106,7 +138,7 @@ jobs:
           FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
         run: |
           case "$TARGET" in
-            frontend) ONLY="hosting" ;;
+            frontend | content) ONLY="hosting" ;;
             backend)  ONLY="functions,firestore,storage" ;;
             all)      ONLY="hosting,functions,firestore,storage" ;;
             *) echo "Unknown target: $TARGET"; exit 1 ;;
