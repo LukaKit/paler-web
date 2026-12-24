@@ -9,11 +9,14 @@ export function SaveBar({
   status,
   message,
   dirty,
+  note,
   children,
 }: {
   status: Status;
   message: string;
   dirty: boolean;
+  /** Shown after the save status, e.g. how publishing is going. */
+  note?: ReactNode;
   children: ReactNode;
 }) {
   const blocker = useBlocker(
@@ -48,6 +51,7 @@ export function SaveBar({
       >
         {text}
       </p>
+      {note}
       {blocker.state === "blocked" ? (
         <ConfirmDialog
           title="Neshranjene spremembe"

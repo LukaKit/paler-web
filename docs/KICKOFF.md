@@ -114,6 +114,7 @@ Questions marked **(blocks skeleton)** must be answered first. The rest can wait
 - Old news to migrate?
 
 **Answers (2026-12-19):**
+- Saving published content refreshes the site automatically (owner, 2026-12-24).
 - News are simple: **title, excerpt and body** (plus the publish date and the address slug,
   set automatically). No photos or categories for now.
 
@@ -372,7 +373,8 @@ Functions, mail and personal data:
 - Scheduled deletion function runs nightly (Europe/Ljubljana), needs `cloudscheduler.admin`
   for the deploy account (already in `docs/deploy-setup.md`).
 - Rebuild on publish: the CMS calls a function with the editor's ID token; the function
-  checks the claim and dispatches `deploy.yml` (frontend) with a fine-grained GitHub token
+  checks the claim and dispatches `deploy.yml` (Paler: `content`, the live commit; see
+  `docs/rebuild-on-publish.md`) with a fine-grained GitHub token
   (Actions: read and write, this repo only); a 45 s cooldown merges bursts of saves.
 
 Process:

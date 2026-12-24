@@ -30,6 +30,7 @@ import {
 } from "@paler/shared";
 
 import { getFirebase } from "./firebase";
+import { publishSite } from "./publish";
 import { stamp } from "./stamp";
 
 // Reads and writes of the website content. firestore.rules checks every write again.
@@ -166,6 +167,8 @@ export async function saveNews(input: NewsInput, saved: SavedNews | null): Promi
   };
   if (saved) {
     await updateDoc(doc(db, COLLECTIONS.news, saved.id), data);
+    // Also when it was just withdrawn: it has to disappear from the site.
+    if (saved.published || input.published) void publishSite();
     return { id: saved.id, slug, published: input.published };
   }
   const created = await addDoc(collection(db, COLLECTIONS.news), {
@@ -173,12 +176,14 @@ export async function saveNews(input: NewsInput, saved: SavedNews | null): Promi
     createdAt: stamps.updatedAt,
     createdBy: stamps.updatedBy,
   });
+  if (input.published) void publishSite();
   return { id: created.id, slug, published: input.published };
 }
 
-export async function deleteNews(id: string): Promise<void> {
+export async function deleteNews({ id, published }: SavedNews): Promise<void> {
   const { db } = await getFirebase();
   await deleteDoc(doc(db, COLLECTIONS.news, id));
+  if (published) void publishSite();
 }
 
 // ---- Pages and settings ----------------------------------------------------------------------
@@ -200,6 +205,7 @@ export async function savePage(id: PageId, input: PageInput): Promise<void> {
     services: input.services.map(({ name, text }) => ({ name: name.trim(), text: text.trim() })),
     ...(await stamp()),
   });
+  void publishSite();
 }
 
 export async function loadSite(): Promise<SiteInput | null> {
@@ -227,4 +233,5 @@ export async function saveSite(input: SiteInput): Promise<void> {
     ...input,
     ...(await stamp()),
   });
+  void publishSite();
 }

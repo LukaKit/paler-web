@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { CONTENT_LIMITS, type NewsInput, validateNews } from "@paler/shared";
 
 import { DeleteButton } from "../components/DeleteButton";
-import { PublishNote } from "../components/PublishNote";
+import { PublishNote, PublishStatus } from "../components/PublishNote";
 import RichText from "../components/RichText";
 import { SaveBar } from "../components/SaveBar";
 import {
@@ -124,10 +124,10 @@ function NewsForm({
           title="Izbrišem novico?"
           text={`Novica »${value.title}« bo trajno izbrisana. Tega ni mogoče razveljaviti. Če jo želite samo skriti, jo raje umaknite z objave.`}
           to="/novice"
-          onDelete={() => deleteNews(saved.id)}
+          onDelete={() => deleteNews(saved)}
         />
       ) : null}
-      <SaveBar status={status} message={form.message} dirty={form.dirty}>
+      <SaveBar status={status} message={form.message} dirty={form.dirty} note={<PublishStatus />}>
         {value.published ? (
           <>
             <button type="submit" disabled={status === "saving"} className={primaryButton}>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
+import { PublishStatus } from "../components/PublishNote";
 import { LoadState, PageTitle, primaryButton, secondaryButton } from "../components/ui";
 import { type NewsCursor, type NewsRow, listNews } from "../content-store";
 import { patient } from "../patient";
@@ -50,6 +51,9 @@ export function NewsListPage() {
         <Link to="/novice/nova" className={`${primaryButton} mb-6`}>
           Nova novica
         </Link>
+      </div>
+      <div className="mb-4 empty:hidden">
+        <PublishStatus />
       </div>
       {rows.length ? (
         <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">

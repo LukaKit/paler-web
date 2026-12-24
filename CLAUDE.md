@@ -116,6 +116,8 @@ Every image needs alt text. Prices are integers in cents.
    (`firebase hosting:channel:deploy preview-<name> --expires 7d`) are fine when I ask for a
    preview. They use live data, so never enter test data (work sheets, contact form) on a
    preview; test those against the emulators only.
+   The one exception (owner, 2026-12-24): the staff app itself starts `target=content` after a
+   save, which rebuilds the live commit with new content (`docs/rebuild-on-publish.md`).
 3. Before triggering a deploy: everything to ship is merged to `main`, and build, lint,
    tests and rules emulator tests pass locally. If anything fails, stop and report.
 4. Never read, print or commit secrets: service-account keys, `.env*` files and
