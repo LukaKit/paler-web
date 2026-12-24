@@ -12,6 +12,12 @@
   },
   "dependencies": {
     "@paler/shared": "*",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-paragraph": "^3.35.3",
+    "@tiptap/markdown": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "firebase": "^12.19.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

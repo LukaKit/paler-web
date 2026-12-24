@@ -28,3 +28,36 @@
     outline-color: var(--color-accent);
   }
 }
+
+/* The text editor; close to how the website shows the text. */
+.rich-text .tiptap {
+  min-height: 16rem;
+  padding: 1rem;
+  outline: none;
+  overflow-wrap: break-word;
+
+  > * + * {
+    margin-top: 0.8em;
+  }
+  h2 {
+    font-size: 1.5em;
+    font-weight: 700;
+  }
+  h3 {
+    font-size: 1.2em;
+    font-weight: 700;
+  }
+  ul,
+  ol {
+    padding-left: 1.5em;
+  }
+  ul {
+    list-style: disc;
+  }
+  ol {
+    list-style: decimal;
+  }
+  a {
+    text-decoration: underline;
+  }
+}
