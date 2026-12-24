@@ -1,23 +1,35 @@
+import { Link } from "react-router";
+
+import { useAuth } from "../auth";
 import { SearchList } from "../components/SearchList";
 import { type VehicleRow, findVehicles } from "../workshop-store";
 
 export function VehiclesPage() {
+  const { session } = useAuth();
+  const admin = session.state === "signedIn" && session.roles.includes("admin");
   return (
-    <SearchList
-      title="Vozila"
-      base="/vozila"
-      newLabel="Novo vozilo"
-      searchLabel="Išči po registrski številki, znamki, modelu ali VIN"
-      empty="Vozil še ni."
-      find={findVehicles}
-    >
-      {(vehicle) => (
-        <>
-          <VehicleSummary vehicle={vehicle} />
-          <span className="text-muted">{vehicle.owner}</span>
-        </>
-      )}
-    </SearchList>
+    <>
+      <SearchList
+        title="Vozila"
+        base="/vozila"
+        newLabel="Novo vozilo"
+        searchLabel="Išči po registrski številki, znamki, modelu ali VIN"
+        empty="Vozil še ni."
+        find={findVehicles}
+      >
+        {(vehicle) => (
+          <>
+            <VehicleSummary vehicle={vehicle} />
+            <span className="text-muted">{vehicle.owner}</span>
+          </>
+        )}
+      </SearchList>
+      {admin ? (
+        <Link to="/vozila/sifrant" className="mt-6 inline-flex min-h-12 items-center underline">
+          Šifrant znamk in modelov
+        </Link>
+      ) : null}
+    </>
   );
 }
 

@@ -7,3 +7,4 @@ package-lock.json
 CLAUDE.md
 docs/KICKOFF.md
 docs/deploy-setup.md
+cms/src/car-makes.json

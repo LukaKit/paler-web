@@ -294,6 +294,11 @@ Use a short multiple-choice question with your recommendation first.
   form validation, image resize) are fine; ask before adding one. Rich-text editor:
   **Tiptap** (owner, 2026-12-24), texts stored as Markdown.
   Moved from `/admin` to `/pisarna` (owner asked for a less obvious address, 2026-12-24).
+- **Makes and models catalogue: DECIDED 2026-12-24.** The starting list is part of the staff app
+  (`cms/src/car-makes.json`, from the MIT-licensed Global Car Models, cleaned and extended);
+  Firestore `carMakes` holds only what was added later. An admin looks for new models under
+  Vozila → Šifrant in the Dutch register's open data (RDW, CC0) and picks what to add. It is
+  read make by make: one query for everything sometimes didn't finish in two minutes.
 - **C. Work-sheet fields, statuses, numbering, roles and permissions:** first version built as a
   proposal on 2026-12-24 (3.4), the client confirms or changes it.
 - **D. Customers and vehicles as separate collections — DECIDED 2026-12-18** (meeting
