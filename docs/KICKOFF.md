@@ -70,7 +70,7 @@ Questions marked **(blocks skeleton)** must be answered first. The rest can wait
   on light grey. **No vector original exists**; this raster is all there is. Use the
   variant **with "Danijel Paler s.p."** (owner, 2026-12-19; earlier: without). A clean
   transparent cut-out of it (grey text, and white text for dark backgrounds) is made from
-  the reference image; add it to the repo when building the site. The exact colours are unknown.
+  the reference image: `docs/brand/logo.png` and `logo-light.png`. The exact colours are unknown.
   Pure yellow on white fails WCAG contrast: use it for accents and graphics, never for text
   on light backgrounds.
 - Website: **none exists yet**. Domain: **avtoservispaler.si** (who registered and hosts it,
@@ -223,6 +223,8 @@ Work in small PRs. Stop at each **[owner]** checkpoint.
 5. **Design directions** **[owner]**: show 2–3 distinct home-page directions (colour, type,
    layout) as a visual canvas before building pages; build the one the owner picks. The owner
    decides wording and small details. Ask, don't guess.
+   **DECIDED (client, 2026-12-24): direction B "Diagnostika"**: dark, technical, IBM Plex,
+   yellow accent `#ffe100`, photo hero with the pulse line, logo with "Danijel Paler s.p.".
 6. **Public site**: layout, nav, footer, home, services, news list + detail, about, contact,
    privacy, 404. Prerendered, build-time Firestore reads, thumbnails + `srcset`.
 7. **Work sheets**: list (paginated, filter by status, search by plate/customer/number), create

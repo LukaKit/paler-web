@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toSiteView } from "./content.server";
+import { toNewsView, toSiteView } from "./content.server";
 
 describe("toSiteView", () => {
   it("adds a tel: link for the phone number", () => {
@@ -29,5 +29,33 @@ describe("toSiteView", () => {
       { days: "Ponedeljek–Petek", hours: "7.00–16.00" },
       { days: "Sobota–Nedelja", hours: "Zaprto" },
     ]);
+  });
+});
+
+describe("toNewsView", () => {
+  const item = {
+    title: "Novica",
+    slug: "novica",
+    // 23:30 UTC is already the next day in Slovenia.
+    date: { toDate: () => new Date("2026-12-09T23:30:00Z") },
+    excerpt: "Povzetek",
+    body: "**Krepko** <script>alert(1)</script>",
+    published: true,
+    createdAt: { toDate: () => new Date() },
+    createdBy: "uid",
+    updatedAt: { toDate: () => new Date() },
+    updatedBy: "uid",
+  };
+
+  it("shows the date as in Slovenia", () => {
+    const view = toNewsView(item);
+    expect(view.date).toBe("10. 12. 2026");
+    expect(view.isoDate).toBe("2026-12-10");
+  });
+
+  it("renders Markdown and escapes HTML", () => {
+    const { bodyHtml } = toNewsView(item);
+    expect(bodyHtml).toContain("<strong>Krepko</strong>");
+    expect(bodyHtml).not.toContain("<script>");
   });
 });

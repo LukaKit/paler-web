@@ -101,8 +101,8 @@ const page = (title, intro, body, services = []) => ({
 });
 const pages = {
   home: page(
-    "Avtomehanična delavnica v Murski Soboti",
-    "OSNUTEK: Diagnostika, servis in popravila osebnih in dostavnih vozil vseh znamk.",
+    "Vaše vozilo pove, kaj ga muči. Mi ga razumemo.",
+    "OSNUTEK: Avtomehanična delavnica v Murski Soboti za osebna in dostavna vozila vseh znamk.",
     "",
   ),
   services: page(
