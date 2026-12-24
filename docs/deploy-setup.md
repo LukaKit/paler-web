@@ -126,6 +126,25 @@ In GitHub: Settings → Environments → **New environment** → name it `produc
 tick **Required reviewers** and add yourself → Save. Every deploy then waits for your
 approval in the Actions tab before it touches Firebase.
 
+## 7. First content and the first staff account
+
+The build reads the site details and pages from Firestore, so **every deploy fails until they
+exist**, a backend deploy too. In Cloud Shell:
+
+```bash
+git clone https://github.com/LukaKit/paler-web.git && cd paler-web
+node scripts/seed-production.mjs "$PROJECT_ID"
+```
+
+It creates six documents and never overwrites existing ones, so it can be repeated.
+
+Create the account in the Firebase console (Authentication → Users → Add user), then give it
+its roles. The last line printed shows the roles that were saved:
+
+```bash
+node scripts/staff-roles.mjs "$PROJECT_ID" <EMAIL> admin,editor,mechanic
+```
+
 ## What a deploy does
 
 `.github/workflows/deploy.yml`, started with `gh workflow run deploy.yml --ref main -f target=…`:
