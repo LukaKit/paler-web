@@ -252,7 +252,8 @@ Work in small PRs. Stop at each **[owner]** checkpoint.
    notice; scheduled deletion per the retention decisions.
 9. **Rebuild on publish** for news (Cloud Function triggers the deploy workflow; needs a
    GitHub token secret the owner adds, resource owner `LukaKit`).
-10. **SEO + launch**: titles/meta/OG, `sitemap.xml`, `robots.txt` (disallow `/admin`),
+10. **SEO + launch**: **remove `X-Robots-Tag: noindex` for `**` from `firebase.json`**
+    (added so search engines don't index the draft texts; keep it for `/admin/**`); then titles/meta/OG, `sitemap.xml`, `robots.txt` (disallow `/admin`),
     structured data (`AutoRepair` LocalBusiness, `NewsArticle`), styled 404, redirects from
     any old site, then the domain switch (owner changes DNS; add the domain to Firebase Auth
     authorized domains).
@@ -273,12 +274,7 @@ Firebase console, in this order (steps 4 and 6 are the ones that are easy to mis
    `LukaKit/paler-web`; replace `<PROJECT_ID>` with the real ID).
 8. GitHub repository **variables** (not secrets): `FIREBASE_PROJECT`, `GCP_WIF_PROVIDER`.
    A `production` environment with required approval is a good idea.
-9. After the first backend deploy: the owner's staff account. Create the user in the console,
-   then set claims in Cloud Shell with the Identity Toolkit REST API (`accounts:update` with
-   `customAttributes` `{"admin":true,"editor":true,"mechanic":true}`, `Authorization: Bearer
-   $(gcloud auth print-access-token)` and `x-goog-user-project: <project>`), then
-   `accounts:lookup` to verify. This avoids setting up the quota project that firebase-admin
-   would need in Cloud Shell. Later, an admin-only user management screen in the staff app
+9. First content and the owner's staff account: `docs/deploy-setup.md` step 7. Later, an admin-only user management screen in the staff app
    (via a callable function) is worth considering, so the owner doesn't need Cloud Shell
    for every new mechanic.
 10. Secrets in Secret Manager when needed (SMTP login for mail, `GITHUB_DEPLOY_TOKEN` for
