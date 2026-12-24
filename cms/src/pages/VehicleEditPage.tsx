@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { LIMITS, normalizeText, plateKey } from "@paler/shared";
 
@@ -7,7 +7,15 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { DeleteButton } from "../components/DeleteButton";
 import { OwnerPicker } from "../components/OwnerPicker";
 import { SaveBar } from "../components/SaveBar";
-import { Card, LoadState, PageTitle, TextField, primaryButton } from "../components/ui";
+import { SheetHistory } from "../components/SheetRows";
+import {
+  Card,
+  LoadState,
+  PageTitle,
+  TextField,
+  primaryButton,
+  secondaryButton,
+} from "../components/ui";
 import { useContentForm } from "../use-content-form";
 import { useLoaded } from "../use-loaded";
 import { NEW_ID, useRecordId } from "../use-record-id";
@@ -162,6 +170,11 @@ function VehicleFormView({
         />
       </Card>
       {saved.id ? (
+        <div className="mt-5">
+          <SheetHistory field="vehicleId" id={saved.id} />
+        </div>
+      ) : null}
+      {saved.id ? (
         <DeleteButton
           label="Izbriši vozilo"
           title="Izbrišem vozilo?"
@@ -174,6 +187,11 @@ function VehicleFormView({
         <button type="submit" disabled={status === "saving"} className={primaryButton}>
           Shrani
         </button>
+        {saved.id ? (
+          <Link to={`/nalogi/${NEW_ID}?vozilo=${saved.id}`} className={secondaryButton}>
+            Nov delovni nalog
+          </Link>
+        ) : null}
       </SaveBar>
       {duplicate ? (
         <ConfirmDialog

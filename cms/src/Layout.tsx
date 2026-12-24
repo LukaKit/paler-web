@@ -53,9 +53,9 @@ export function Layout({ items }: { items: NavItem[] }) {
   ) : null;
 
   return (
-    <div className="min-h-screen bg-ground text-ink lg:flex">
+    <div className="min-h-screen bg-ground text-ink lg:flex print:bg-white">
       {/* Phone and tablet: top bar */}
-      <header className="sticky top-0 z-20 flex items-center justify-between bg-brand px-4 py-2 text-white lg:hidden">
+      <header className="sticky top-0 z-20 flex items-center justify-between bg-brand px-4 py-2 text-white lg:hidden print:hidden">
         <span className="font-extrabold tracking-tight italic">AVTODIAGNOSTIKA</span>
         <button
           type="button"
@@ -75,7 +75,7 @@ export function Layout({ items }: { items: NavItem[] }) {
       ) : null}
 
       {/* Desktop: side menu */}
-      <aside className="hidden w-64 shrink-0 flex-col gap-6 bg-brand p-4 lg:sticky lg:top-0 lg:flex lg:h-screen">
+      <aside className="hidden w-64 shrink-0 flex-col gap-6 bg-brand p-4 lg:sticky lg:top-0 lg:flex lg:h-screen print:hidden">
         <span className="border-b-4 border-accent pb-3 text-lg font-extrabold tracking-tight text-white italic">
           AVTODIAGNOSTIKA
         </span>
@@ -83,7 +83,7 @@ export function Layout({ items }: { items: NavItem[] }) {
         {account}
       </aside>
 
-      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8 print:p-0">
         <Outlet />
       </main>
     </div>

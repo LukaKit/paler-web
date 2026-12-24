@@ -12,6 +12,7 @@ import {
 
 import { DeleteButton } from "../components/DeleteButton";
 import { SaveBar } from "../components/SaveBar";
+import { SheetHistory } from "../components/SheetRows";
 import { RowList } from "../components/SearchList";
 import {
   Card,
@@ -149,6 +150,7 @@ function CustomerForm({
           {company ? <TextField {...text("taxNumber")} label="Davčna številka" /> : null}
           <TextField {...text("note")} label="Opomba" rows={3} />
         </Card>
+        {savedId ? <SheetHistory field="customerId" id={savedId} /> : null}
       </div>
       {savedId ? (
         <DeleteButton

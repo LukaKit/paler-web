@@ -2,12 +2,16 @@ import { useEffect, useState } from "react";
 
 import type { Cursor, Results } from "./workshop-store";
 
-/** Results for a search text: waits until typing stops and ignores answers that come late. */
+/** Results for a search text (`find` must be stable; a new one loads again): waits until typing stops and ignores answers that come late. */
 export function useSearch<Row>(
   text: string,
   find: (text: string, after?: Cursor) => Promise<Results<Row>>,
 ) {
-  const [found, setFound] = useState<{ text: string; results: Results<Row> } | null>(null);
+  const [found, setFound] = useState<{
+    text: string;
+    find: typeof find;
+    results: Results<Row>;
+  } | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -18,7 +22,7 @@ export function useSearch<Row>(
         find(text).then(
           (results) => {
             if (cancelled) return;
-            setFound({ text, results });
+            setFound({ text, find, results });
             setFailed(null);
           },
           (error: unknown) => {
@@ -41,9 +45,9 @@ export function useSearch<Row>(
     try {
       const page = await find(found.text, found.results.next);
       setFound((current) =>
-        current?.text === found.text
+        current?.text === found.text && current.find === found.find
           ? {
-              text: found.text,
+              ...current,
               results: { rows: [...current.results.rows, ...page.rows], next: page.next },
             }
           : current,
@@ -61,7 +65,7 @@ export function useSearch<Row>(
     state:
       failed === text
         ? ("error" as const)
-        : found?.text !== text || loadingMore
+        : found?.text !== text || found.find !== find || loadingMore
           ? ("loading" as const)
           : ("ready" as const),
     more,

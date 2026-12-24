@@ -1,5 +1,6 @@
 import {
   type DocumentData,
+  type QueryConstraint,
   type QueryDocumentSnapshot,
   addDoc,
   collection,
@@ -49,14 +50,15 @@ export interface Results<Row> {
 }
 
 /**
- * Without a search text: the most recently changed first. With one: Firestore finds documents
+ * Without a search text: the given list, by default the most recently changed first. With one: Firestore finds documents
  * with the most telling word (or everything typed together), the other words are checked
  * here. Search results have no order of their own, so no composite index is needed.
  */
-async function find<T extends { search: string[] }>(
+export async function find<T extends { search: string[] }>(
   name: string,
   text: string,
   after?: Cursor,
+  list: QueryConstraint[] = [orderBy("updatedAt", "desc")],
 ): Promise<Results<{ id: string; data: T }>> {
   const { db } = await getFirebase();
   const all = collection(db, name);
@@ -64,12 +66,7 @@ async function find<T extends { search: string[] }>(
 
   if (!search) {
     const { docs } = await getDocs(
-      query(
-        all,
-        orderBy("updatedAt", "desc"),
-        ...(after ? [startAfter(after)] : []),
-        limit(PAGE_SIZE + 1),
-      ),
+      query(all, ...list, ...(after ? [startAfter(after)] : []), limit(PAGE_SIZE + 1)),
     );
     const page = docs.slice(0, PAGE_SIZE);
     return {

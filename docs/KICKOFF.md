@@ -192,6 +192,23 @@ build from it. Then ask:
 - Ownership: a vehicle has **one current owner**. When it changes hands it is moved to the
   new customer; old work sheets keep the previous owner (a copy on the sheet).
 
+**Work sheets, first version (owner, 2026-12-24):** no data from the old portal is available,
+so the first version is built from the meeting notes. The client then says what to change.
+**Everything in this list is a proposal until the client confirms it:**
+- A sheet is always for a **vehicle**; the customer is its current owner. Both are copied onto
+  the sheet; "Osveži podatke" copies corrections again.
+- Statuses: odprt, v delu, čaka na dele, zaključen, prevzet, preklican.
+- Fields: received / promised / finished day, mileage, customer's request, findings, work
+  done, parts (name, code, quantity, unit), labour (description, hours), internal note (not
+  printed), photos (up to 30, shrunk to 1600 px).
+- Numbers `2026-0001`, restarting every year, assigned by the `createWorkSheet` function.
+- A picked-up or cancelled sheet is changed only by an admin. Sheets are never deleted; a
+  wrong one becomes "preklican". Only an admin deletes a photo.
+- Print: A4 page printed or saved as PDF by the browser, with two signature lines, without
+  photos. The line "Delovni nalog ni račun." is a draft for the client to confirm.
+- **Not included, still to decide:** prices and VAT, mechanic's name, sending by email,
+  signing on the screen, offline use (saving needs a connection), retention period, import.
+
 ### 3.5 Setup and process
 - Firebase project ID (after the owner creates it, section 5).
 - Who else gets a staff account at the start?
@@ -278,7 +295,8 @@ Use a short multiple-choice question with your recommendation first.
   by hand, sharing Auth and `shared` types. Libraries for single concerns (rich-text editor,
   form validation, image resize) are fine; ask before adding one. Rich-text editor:
   **Tiptap** (owner, 2026-12-24), texts stored as Markdown.
-- **C. Work-sheet fields, statuses, numbering, roles and permissions:** from 3.4.
+- **C. Work-sheet fields, statuses, numbering, roles and permissions:** first version built as a
+  proposal on 2026-12-24 (3.4), the client confirms or changes it.
 - **D. Customers and vehicles as separate collections — DECIDED 2026-12-18** (meeting
   notes): yes, customers and vehicles are entered on their own and work sheets are created
   from them. The exact fields and the customer–vehicle relation are still to confirm (3.4).
@@ -360,6 +378,8 @@ Functions, mail and personal data:
   (Actions: read and write, this repo only); a 45 s cooldown merges bursts of saves.
 
 Process:
+- Two Storage emulators share a temp folder and one that stops crashes the other. Paler's
+  tests therefore run with their own `TMPDIR` (functions/package.json).
 - Local emulator ports can be taken on the owner's Mac: port 8080 by `mitmweb` (use Firestore
   8085), and the **other projects' emulators** (MIR GRUNT, PGD-MS) may be running. They share
   the Storage emulator's temp folder and crash each other (ENOENT). Before running tests,

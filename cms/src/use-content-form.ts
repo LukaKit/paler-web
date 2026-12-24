@@ -8,9 +8,12 @@ export class UserError extends Error {}
 
 export function saveErrorMessage(error: unknown): string {
   if (error instanceof UserError) return error.message;
-  const code = error instanceof FirebaseError ? error.code : "";
-  if (code === "permission-denied") return "Nimate dovoljenja za to spremembo.";
-  if (code === "unavailable")
+  // Functions and Storage put their name in front: "functions/unavailable".
+  const code = error instanceof FirebaseError ? error.code.replace(/^\w+\//, "") : "";
+  if (code === "permission-denied" || code === "unauthorized")
+    return "Nimate dovoljenja za to spremembo.";
+  // A function that can't be reached reports "internal".
+  if (["unavailable", "internal", "retry-limit-exceeded"].includes(code))
     return "Ni povezave s strežnikom. Preverite internet in poskusite znova.";
   return "Shranjevanje ni uspelo. Poskusite znova.";
 }

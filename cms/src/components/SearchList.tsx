@@ -14,6 +14,8 @@ export function SearchList<Row extends { id: string }>(props: {
   newLabel: string;
   searchLabel: string;
   empty: string;
+  /** Shown under the search field, e.g. a status filter. */
+  filter?: ReactNode;
   find: (text: string, after?: Cursor) => Promise<Results<Row>>;
   children: (row: Row) => ReactNode;
 }) {
@@ -36,11 +38,19 @@ export function SearchList<Row extends { id: string }>(props: {
           value={text}
           autoComplete="off"
           onChange={(event) =>
-            setParams(event.target.value ? { q: event.target.value } : {}, { replace: true })
+            setParams(
+              (current) => {
+                if (event.target.value) current.set("q", event.target.value);
+                else current.delete("q");
+                return current;
+              },
+              { replace: true },
+            )
           }
           className={inputClass}
         />
       </label>
+      {props.filter}
       {rows.length ? (
         <RowList rows={rows} base={props.base}>
           {props.children}
