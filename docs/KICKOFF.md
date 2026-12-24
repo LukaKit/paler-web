@@ -229,7 +229,7 @@ Work in small PRs. Stop at each **[owner]** checkpoint.
    react-router override, `.npmrc` `legacy-peer-deps`): the staff app is our own.
 2. **Data model + rules** (`shared` types, `firestore.rules`, `storage.rules`, indexes for
    work-sheet queries) with emulator tests for every rule and role.
-3. **Staff app, CMS part** (our own React app under `/admin`, no FireCMS): Slovenian login,
+3. **Staff app, CMS part** (our own React app under `/pisarna`, no FireCMS): Slovenian login,
    app shell with navigation by role, news list and editor (rich text), pages and settings
    forms, image upload (resized to WebP in the browser, alt text required), singletons
    edited only, never created or deleted in the UI.
@@ -253,7 +253,7 @@ Work in small PRs. Stop at each **[owner]** checkpoint.
 9. **Rebuild on publish** for news (Cloud Function triggers the deploy workflow; needs a
    GitHub token secret the owner adds, resource owner `LukaKit`).
 10. **SEO + launch**: **remove `X-Robots-Tag: noindex` for `**` from `firebase.json`**
-    (added so search engines don't index the draft texts; keep it for `/admin/**`); then titles/meta/OG, `sitemap.xml`, `robots.txt` (disallow `/admin`),
+    (added so search engines don't index the draft texts; keep it for `/pisarna/**`); then titles/meta/OG, `sitemap.xml`, `robots.txt` (never list `/pisarna` there: it would give the address away),
     structured data (`AutoRepair` LocalBusiness, `NewsArticle`), styled 404, redirects from
     any old site, then the domain switch (owner changes DNS; add the domain to Firebase Auth
     authorized domains).
@@ -287,10 +287,11 @@ Use a short multiple-choice question with your recommendation first.
 
 - **A. Business details, pages and texts:** from the kickoff interview 3.1–3.3.
 - **B. Staff app technology — DECIDED 2026-12-18:** no FireCMS. One custom React +
-  TypeScript app under `/admin` for everything (news, pages, settings, work sheets), built
+  TypeScript app under `/pisarna` for everything (news, pages, settings, work sheets), built
   by hand, sharing Auth and `shared` types. Libraries for single concerns (rich-text editor,
   form validation, image resize) are fine; ask before adding one. Rich-text editor:
   **Tiptap** (owner, 2026-12-24), texts stored as Markdown.
+  Moved from `/admin` to `/pisarna` (owner asked for a less obvious address, 2026-12-24).
 - **C. Work-sheet fields, statuses, numbering, roles and permissions:** first version built as a
   proposal on 2026-12-24 (3.4), the client confirms or changes it.
 - **D. Customers and vehicles as separate collections — DECIDED 2026-12-18** (meeting
@@ -333,7 +334,7 @@ Build and deploy:
   assets, thumbnails and static photos `public, max-age=31536000, immutable`. The `**` rule
   must come first so specific rules override it. Verify on the Hosting emulator. Immutable
   files need a new name when they change (`-v1`, `-v2`). Not deployed yet = may overwrite.
-- `/admin/**` needs its own rewrite to the staff app's `index.html` and no long cache on that
+- `/pisarna/**` needs its own rewrite to the staff app's `index.html` and no long cache on that
   `index.html`.
 - Thumbnails: before the build, a script downloads every published photo once and writes
   480/960 px WebP copies plus a manifest; keep the folder in the Actions cache. Show upright
@@ -358,7 +359,7 @@ CMS (MIR GRUNT used FireCMS; Paler builds its own, so take the ideas, not the co
 - Code-level defaults can override stale CMS texts when the business changes a rule (MIR
   GRUNT ignores CMS texts mentioning removed concepts). Prefer fixing the CMS content, but
   keep the site correct either way.
-- Verify the deployed staff app by loading `/admin` and checking `/__/firebase/init.json`.
+- Verify the deployed staff app by loading `/pisarna` and checking `/__/firebase/init.json`.
 
 Functions, mail and personal data:
 - Mail from the client's own domain mailbox over SMTP (e.g. `splet@<domain>`, port 465), login
