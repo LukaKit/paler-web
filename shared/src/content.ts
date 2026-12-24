@@ -3,7 +3,7 @@
 // documents; the build reads them with the Admin SDK. firestore.rules repeats these shapes
 // and limits; the rules tests check both agree.
 
-import type { TimestampLike } from "./workshop";
+import { EMAIL, type Errors, type TimestampLike, tooLong } from "./workshop";
 
 export const CONTENT_LIMITS = {
   title: 150,
@@ -151,4 +151,96 @@ export function phoneHref(phone: string): string {
   if (digits.startsWith("00")) return `tel:+${digits.slice(2)}`;
   if (digits.startsWith("0")) return `tel:+386${digits.slice(1)}`;
   return `tel:${digits}`;
+}
+
+// ---- Validation (staff app forms) -----------------------------------------------------------
+
+function dropEmpty<T>(errors: Errors<T>): Errors<T> {
+  for (const key of Object.keys(errors) as (keyof T)[]) if (!errors[key]) delete errors[key];
+  return errors;
+}
+
+/** A news item as the form holds it; `day` is "2026-12-24". */
+export type NewsInput = Pick<NewsItem, "title" | "excerpt" | "body" | "published"> & {
+  day: string;
+};
+
+/** A draft only needs a title and a date; a published item must be complete. */
+export function validateNews(input: NewsInput): Errors<NewsInput> {
+  const errors: Errors<NewsInput> = {};
+  if (!input.title.trim()) errors.title = "Vpišite naslov.";
+  else if (!slugify(input.title)) errors.title = "Naslov mora vsebovati črke ali številke.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.day)) errors.day = "Izberite datum.";
+  if (input.published && !input.excerpt.trim()) errors.excerpt = "Pred objavo vpišite povzetek.";
+  if (input.published && !input.body.trim()) errors.body = "Pred objavo vpišite vsebino.";
+  errors.title ??= tooLong(input.title, CONTENT_LIMITS.title);
+  errors.excerpt ??= tooLong(input.excerpt, CONTENT_LIMITS.excerpt);
+  errors.body ??= tooLong(input.body, CONTENT_LIMITS.body);
+  return dropEmpty(errors);
+}
+
+export type PageInput = Pick<Page, "title" | "intro" | "body" | "services">;
+
+/** Errors of the page's own fields; `services` is one message for the whole list. */
+export function validatePage(input: PageInput): Errors<PageInput> {
+  const errors: Errors<PageInput> = {};
+  if (!input.title.trim()) errors.title = "Vpišite naslov.";
+  errors.title ??= tooLong(input.title, CONTENT_LIMITS.title);
+  errors.intro = tooLong(input.intro, CONTENT_LIMITS.intro);
+  errors.body = tooLong(input.body, CONTENT_LIMITS.body);
+  if (input.services.length > CONTENT_LIMITS.services) {
+    errors.services = `Storitev je lahko največ ${CONTENT_LIMITS.services}.`;
+  } else if (input.services.some((service) => !service.name.trim())) {
+    errors.services = "Vsaka storitev mora imeti ime.";
+  } else if (new Set(input.services.map((s) => s.name.trim())).size < input.services.length) {
+    errors.services = "Dve storitvi imata enako ime.";
+  } else if (
+    input.services.some(
+      (service) =>
+        service.name.length > CONTENT_LIMITS.serviceName ||
+        service.text.length > CONTENT_LIMITS.serviceText,
+    )
+  ) {
+    errors.services = "Ime ali opis storitve je predolg.";
+  }
+  return dropEmpty(errors);
+}
+
+export type SiteInput = Omit<SiteSettings, "published" | keyof ContentStamps>;
+
+export function validateSite(input: SiteInput): Errors<SiteInput> {
+  const errors: Errors<SiteInput> = {};
+  if (!input.name.trim()) errors.name = "Vpišite ime.";
+  if (!input.legalName.trim()) errors.legalName = "Vpišite uradno ime.";
+  if (!input.phone.trim()) errors.phone = "Vpišite telefon.";
+  if (input.email && !EMAIL.test(input.email)) errors.email = "E-naslov ni pravilen.";
+  const limits = {
+    name: 120,
+    legalName: 150,
+    street: 120,
+    postcode: 10,
+    town: 60,
+    phone: 40,
+    email: 120,
+    openingNote: CONTENT_LIMITS.openingNote,
+  };
+  for (const field of Object.keys(limits) as (keyof typeof limits)[]) {
+    errors[field] ??= tooLong(input[field], limits[field]);
+  }
+  const wrong = input.openingHours.findIndex(
+    ({ open, close }) =>
+      (open || close) && !(TIME_PATTERN.test(open) && TIME_PATTERN.test(close) && open < close),
+  );
+  if (wrong >= 0) {
+    errors.openingHours = `${WEEKDAYS[wrong]}: vpišite začetek in konec, konec mora biti po začetku.`;
+  }
+  return dropEmpty(errors);
+}
+
+/** "46.6581, 16.1610", as copied from Google Maps; null when it is not a place on Earth. */
+export function parseCoordinates(text: string): { lat: number; lng: number } | null {
+  const match = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(text);
+  if (!match) return null;
+  const [lat, lng] = [Number(match[1]), Number(match[2])];
+  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
 }
