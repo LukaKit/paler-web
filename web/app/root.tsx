@@ -11,6 +11,7 @@ import {
 import type { Route } from "./+types/root";
 import "./app.css";
 import { SiteFooter } from "./components/SiteFooter";
+import { SiteHeader } from "./components/SiteHeader";
 import { getSite } from "./lib/content.server";
 
 // Runs at build time for every prerendered page: business details for the header and footer.
@@ -32,7 +33,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body className="flex min-h-screen flex-col bg-ground font-sans text-[17px] leading-relaxed text-ink antialiased">
+      <body className="flex min-h-screen flex-col bg-ground font-sans text-[17px] leading-relaxed sm:text-lg text-ink antialiased">
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -46,17 +47,11 @@ export default function App({ loaderData }: Route.ComponentProps) {
     <>
       <a
         href="#vsebina"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-accent focus:px-4 focus:py-2 focus:text-ground"
       >
         Skoči na vsebino
       </a>
-      <header className="border-b-4 border-accent bg-card">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link to="/" className="text-xl font-extrabold tracking-tight text-brand italic">
-            {loaderData.site.name}
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
       <main id="vsebina" className="flex-1">
         <Outlet />
       </main>

@@ -1,38 +1,36 @@
+import { Link } from "react-router";
+
+import logo from "../assets/logo-light.webp";
 import type { SiteView } from "../lib/content.server";
 
-// Skeleton footer. The credit line with a link to the developer's website (kickoff
-// 2026-12-18) is added once the owner sends its text and address.
+// The credit line with a link to the developer's website (kickoff 2026-12-18) is added once
+// the owner sends its text and address.
 export function SiteFooter({ site, year }: { site: SiteView; year: number }) {
   return (
-    <footer className="mt-16 bg-brand text-white">
-      <div className="mx-auto grid max-w-5xl gap-6 px-4 py-10 sm:grid-cols-2 sm:px-6">
-        <address className="not-italic">
-          <p className="font-semibold">{site.legalName}</p>
-          <p>{site.street}</p>
+    <footer className="border-t border-line text-[15px] text-faint">
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-10 gap-y-4 px-4 py-9 sm:px-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <img
+            src={logo}
+            alt=""
+            width={720}
+            height={372}
+            loading="lazy"
+            className="h-auto w-[180px]"
+          />
           <p>
-            {site.postcode} {site.town}
+            © {year} {site.legalName}
+            <br />
+            {site.street}, {site.postcode} {site.town}
           </p>
-        </address>
-        <div>
-          <p>
-            Telefon:{" "}
-            <a href={site.phoneHref} className="underline underline-offset-2">
-              {site.phone}
-            </a>
-          </p>
-          {site.email ? (
-            <p>
-              E-pošta:{" "}
-              <a href={`mailto:${site.email}`} className="underline underline-offset-2">
-                {site.email}
-              </a>
-            </p>
-          ) : null}
         </div>
+        <Link
+          to="/politika-zasebnosti/"
+          className="py-2 text-ink underline underline-offset-2 hover:text-white"
+        >
+          Politika zasebnosti
+        </Link>
       </div>
-      <p className="border-t border-white/20 px-4 py-4 text-center text-sm">
-        © {year} {site.legalName}
-      </p>
     </footer>
   );
 }

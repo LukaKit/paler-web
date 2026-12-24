@@ -1,23 +1,89 @@
 @import "tailwindcss";
 
-/* Placeholder theme for the skeleton. Colours from the logo (docs/brand/logo-reference.jpg):
-   dark grey wordmark and a yellow pulse line. The look is chosen in step 5 (design
-   directions). Yellow is an accent only: it fails contrast as text on light backgrounds.
-   No web fonts yet; when one is chosen it is self-hosted (no requests to Google). */
-@theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+/* IBM Plex, self-hosted (no requests to Google); latin-ext has č, š and ž. */
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-400.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-600.css";
+@import "@fontsource/ibm-plex-sans/latin-700.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-700.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-ext-500.css";
 
-  --color-ground: #f4f4f4;
-  --color-card: #ffffff;
-  --color-ink: #2b2b2b;
-  --color-muted: #555555;
-  --color-brand: #4d4d4d;
-  --color-accent: #ffeb00;
+/* Design B "Diagnostika" (chosen by the client, KICKOFF step 5): dark, technical, with the
+   yellow of the logo's pulse line. */
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-ground: #161819;
+  --color-band: #1d2022;
+  --color-card: #1f2224;
+  --color-line: #2f3335;
+  --color-ink: #e9e9e9;
+  --color-muted: #b9bcbe;
+  --color-faint: #a3a7a9;
+  --color-accent: #ffe100;
 }
 
 @layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
   :focus-visible {
-    outline: 3px solid var(--color-ink);
-    outline-offset: 2px;
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  /* Texts written in Markdown in the staff app. */
+  .prose-site {
+    max-width: 44rem;
+    overflow-wrap: break-word;
+
+    > * + * {
+      margin-top: 1.1em;
+    }
+    h2,
+    h3 {
+      margin-top: 1.8em;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #fff;
+    }
+    h2 {
+      font-size: 1.6em;
+    }
+    h3 {
+      font-size: 1.25em;
+    }
+    ul,
+    ol {
+      padding-left: 1.4em;
+    }
+    ul {
+      list-style: disc;
+    }
+    ol {
+      list-style: decimal;
+    }
+    li::marker {
+      color: var(--color-accent);
+    }
+    a {
+      color: #fff;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    strong {
+      color: #fff;
+    }
   }
 }
