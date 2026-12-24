@@ -276,7 +276,8 @@ Use a short multiple-choice question with your recommendation first.
 - **B. Staff app technology — DECIDED 2026-12-18:** no FireCMS. One custom React +
   TypeScript app under `/admin` for everything (news, pages, settings, work sheets), built
   by hand, sharing Auth and `shared` types. Libraries for single concerns (rich-text editor,
-  form validation, image resize) are fine; ask before adding one.
+  form validation, image resize) are fine; ask before adding one. Rich-text editor:
+  **Tiptap** (owner, 2026-12-24), texts stored as Markdown.
 - **C. Work-sheet fields, statuses, numbering, roles and permissions:** from 3.4.
 - **D. Customers and vehicles as separate collections — DECIDED 2026-12-18** (meeting
   notes): yes, customers and vehicles are entered on their own and work sheets are created

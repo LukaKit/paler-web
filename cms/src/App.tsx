@@ -1,11 +1,27 @@
+import { type ReactElement, Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router";
 
 import { useAuth } from "./auth";
 import { Layout } from "./Layout";
+import { LoadState } from "./components/ui";
 import { navigationFor } from "./navigation";
 import { LoginPage } from "./pages/LoginPage";
+import { NewsListPage } from "./pages/NewsListPage";
 import { NoAccessPage } from "./pages/NoAccessPage";
+import { PagesListPage } from "./pages/PagesListPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { SettingsPage } from "./pages/SettingsPage";
+
+// The text editor is large; it is loaded only when a text is edited.
+const NewsEditPage = lazy(() => import("./pages/NewsEditPage"));
+const PageEditPage = lazy(() => import("./pages/PageEditPage"));
+
+/** Screens of the sections that are built; the others still show a placeholder. */
+const SCREENS: Record<string, { list: ReactElement; edit?: ReactElement }> = {
+  "/novice": { list: <NewsListPage />, edit: <NewsEditPage /> },
+  "/strani": { list: <PagesListPage />, edit: <PageEditPage /> },
+  "/nastavitve": { list: <SettingsPage /> },
+};
 
 export default function App() {
   const { session } = useAuth();
@@ -33,9 +49,22 @@ export default function App() {
     <Routes>
       <Route element={<Layout items={items} />}>
         <Route index element={<Navigate to={items[0].to} replace />} />
-        {items.map((item) => (
-          <Route key={item.to} path={item.to} element={<PlaceholderPage title={item.label} />} />
-        ))}
+        {items.map((item) => {
+          const screen = SCREENS[item.to];
+          return (
+            <Route key={item.to} path={item.to}>
+              <Route index element={screen?.list ?? <PlaceholderPage title={item.label} />} />
+              {screen?.edit ? (
+                <Route
+                  path=":id"
+                  element={
+                    <Suspense fallback={<LoadState state="loading" />}>{screen.edit}</Suspense>
+                  }
+                />
+              ) : null}
+            </Route>
+          );
+        })}
         <Route path="*" element={<Navigate to={items[0].to} replace />} />
       </Route>
     </Routes>

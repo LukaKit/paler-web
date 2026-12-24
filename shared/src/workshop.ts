@@ -163,7 +163,7 @@ export function makeSlug(name: string): string {
 
 export type Errors<T> = Partial<Record<keyof T, string>>;
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** VIN: 17 characters, letters I, O and Q are never used. */
 const VIN = /^[A-HJ-NPR-Z0-9]{17}$/;
 
@@ -172,7 +172,7 @@ export type CustomerInput = Pick<
   "type" | "name" | "phone" | "email" | "street" | "postcode" | "town" | "taxNumber" | "note"
 >;
 
-function tooLong(value: string, max: number): string | undefined {
+export function tooLong(value: string, max: number): string | undefined {
   return value.length > max ? `Največ ${max} znakov.` : undefined;
 }
 

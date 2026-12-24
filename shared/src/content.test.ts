@@ -5,8 +5,12 @@ import {
   SLUG_PATTERN,
   formatTime,
   groupOpeningHours,
+  parseCoordinates,
   phoneHref,
   slugify,
+  validateNews,
+  validatePage,
+  validateSite,
 } from "./content";
 
 describe("phoneHref", () => {
@@ -62,5 +66,70 @@ describe("opening hours", () => {
       { days: "Sreda", hours: "7.00–16.00" },
       { days: "Četrtek–Nedelja", hours: "Zaprto" },
     ]);
+  });
+});
+
+describe("validateNews", () => {
+  const draft = { title: "Novica", excerpt: "", body: "", published: false, day: "2026-12-24" };
+
+  it("lets a draft be incomplete, but not a published item", () => {
+    expect(validateNews(draft)).toEqual({});
+    expect(Object.keys(validateNews({ ...draft, published: true }))).toEqual(["excerpt", "body"]);
+  });
+
+  it("needs a title that gives an address, and a date", () => {
+    expect(validateNews({ ...draft, title: "!!!", day: "" })).toMatchObject({
+      title: expect.any(String),
+      day: expect.any(String),
+    });
+  });
+});
+
+describe("validatePage", () => {
+  const page = { title: "Storitve", intro: "", body: "", services: [{ name: "Servis", text: "" }] };
+
+  it("needs every service to have its own name", () => {
+    expect(validatePage(page)).toEqual({});
+    expect(validatePage({ ...page, services: [{ name: " ", text: "x" }] }).services).toBeTruthy();
+    expect(
+      validatePage({ ...page, services: [...page.services, ...page.services] }).services,
+    ).toBeTruthy();
+  });
+});
+
+describe("validateSite", () => {
+  const closed = { open: "", close: "" };
+  const site = {
+    name: "A",
+    legalName: "A s.p.",
+    street: "",
+    postcode: "",
+    town: "",
+    phone: "031 333 967",
+    email: "",
+    openingHours: [{ open: "07:00", close: "16:00" }, ...Array(6).fill(closed)],
+    openingNote: "",
+    map: null,
+  };
+
+  it("accepts closed days and refuses half-filled or reversed hours", () => {
+    expect(validateSite(site)).toEqual({});
+    for (const day of [
+      { open: "07:00", close: "" },
+      { open: "16:00", close: "07:00" },
+    ]) {
+      expect(
+        validateSite({ ...site, openingHours: [closed, day, ...Array(5).fill(closed)] })
+          .openingHours,
+      ).toContain("Torek");
+    }
+  });
+});
+
+describe("parseCoordinates", () => {
+  it("reads what Google Maps copies", () => {
+    expect(parseCoordinates("46.6581, 16.1610")).toEqual({ lat: 46.6581, lng: 16.161 });
+    expect(parseCoordinates("Lendavska 29")).toBeNull();
+    expect(parseCoordinates("96.1, 16.1")).toBeNull();
   });
 });
