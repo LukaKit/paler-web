@@ -11,7 +11,7 @@
 //   no role:        brez-vloge@paler.test / paler-test-123 (sees "Ni dostopa")
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
 import { build } from "esbuild";
 
 // Same as firebase.json and shared/src/collections.ts (EMULATOR_PORTS).
@@ -77,8 +77,70 @@ const docs = {
     town: "Murska Sobota",
     phone: "031 333 967",
     email: "",
+    // Not known yet (KICKOFF 3.1): sample hours and no map pin until the workshop confirms.
+    openingHours: [
+      ...Array(5).fill({ open: "07:00", close: "16:00" }),
+      { open: "", close: "" },
+      { open: "", close: "" },
+    ],
+    openingNote: "(primer) Delovni čas še ni potrjen.",
+    map: null,
     published: true,
   },
+};
+
+// ---- Website pages and news ----------------------------------------------------------
+// Draft texts (CLAUDE.md rule 10): marked OSNUTEK until the workshop gives the real ones.
+
+const page = (title, intro, body, services = []) => ({
+  title,
+  intro,
+  body,
+  services,
+  published: true,
+});
+const pages = {
+  home: page(
+    "Avtomehanična delavnica v Murski Soboti",
+    "OSNUTEK: Diagnostika, servis in popravila osebnih in dostavnih vozil vseh znamk.",
+    "",
+  ),
+  services: page(
+    "Storitve",
+    "OSNUTEK: Opravljamo redne servise in popravila vozil vseh znamk.",
+    "",
+    [
+      {
+        name: "Računalniška diagnostika",
+        text: "OSNUTEK: Odčitavanje in brisanje napak, iskanje vzrokov okvar.",
+      },
+      { name: "Redni servis", text: "OSNUTEK: Menjava olja in filtrov po navodilih proizvajalca." },
+      {
+        name: "Popravila motorja",
+        text: "OSNUTEK: Jermeni, sklopka, izpušni sistem in druga popravila.",
+      },
+      {
+        name: "Zavore in podvozje",
+        text: "OSNUTEK: Zavorne ploščice, diski, amortizerji, krmilni sistem.",
+      },
+      { name: "Klimatske naprave", text: "OSNUTEK: Polnjenje in servis klimatskih naprav." },
+      {
+        name: "Priprava na tehnični pregled",
+        text: "OSNUTEK: Pregled vozila in odprava pomanjkljivosti.",
+      },
+    ],
+  ),
+  about: page(
+    "O nas",
+    "OSNUTEK: Delavnica Avtodiagnostika deluje v Murski Soboti od leta 2014.",
+    "OSNUTEK: Besedilo o delavnici pripravi delavnica.",
+  ),
+  contact: page("Kontakt", "OSNUTEK: Pokličite nas ali se oglasite v delavnici.", ""),
+  privacy: page(
+    "Politika zasebnosti",
+    "OSNUTEK, ni končno besedilo.",
+    "OSNUTEK: Politiko zasebnosti pripravi ali potrdi delavnica.",
+  ),
 };
 
 // Search tokens and plate keys come from shared/src (TypeScript), bundled on the fly so the
@@ -101,6 +163,52 @@ const stamps = () => ({
   updatedAt: FieldValue.serverTimestamp(),
   updatedBy: seeder,
 });
+
+for (const [id, content] of Object.entries(pages)) {
+  docs[`pages/${id}`] = {
+    ...content,
+    updatedAt: FieldValue.serverTimestamp(),
+    updatedBy: seeder,
+  };
+}
+docs["settings/site"] = {
+  ...docs["settings/site"],
+  updatedAt: FieldValue.serverTimestamp(),
+  updatedBy: seeder,
+};
+
+const news = [
+  {
+    title: "Čas za zimske pnevmatike (primer)",
+    date: "2026-11-02",
+    excerpt: "Primer novice: od 15. novembra morajo imeti vozila zimsko opremo.",
+    body: "To je **primer novice** za lokalni razvoj.\n\n## Podnaslov\n\n- prva točka\n- druga točka",
+    published: true,
+  },
+  {
+    title: "Nova diagnostična naprava (primer)",
+    date: "2026-12-10",
+    excerpt: "Primer novice z dvema odstavkoma.",
+    body: "Prvi odstavek primera.\n\nDrugi odstavek primera.",
+    published: true,
+  },
+  {
+    title: "Osnutek novice (primer)",
+    date: "2026-12-18",
+    excerpt: "Ta novica ni objavljena in je na strani ni.",
+    body: "Osnutek.",
+    published: false,
+  },
+];
+for (const item of news) {
+  const slug = shared.slugify(item.title);
+  docs[`news/primer-${slug}`] = {
+    ...item,
+    slug,
+    date: Timestamp.fromDate(new Date(`${item.date}T09:00:00+01:00`)),
+    ...stamps(),
+  };
+}
 
 const emptyCustomer = {
   phone: "",

@@ -114,9 +114,6 @@ function storedVehicle() {
 
 describe("collections that stay closed for now", () => {
   const closed = [
-    COLLECTIONS.news,
-    COLLECTIONS.pages,
-    COLLECTIONS.settings,
     COLLECTIONS.workSheets,
     COLLECTIONS.counters,
     COLLECTIONS.contactMessages,

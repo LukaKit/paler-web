@@ -28,9 +28,6 @@ export const PUBLIC_CONTENT_COLLECTIONS = [
   COLLECTIONS.settings,
 ] as const;
 
-/** Public business details (`settings/site`). */
-export const SITE_SETTINGS_ID = "site";
-
 /** The local emulator-only project. Production is never named in the repository. */
 export const DEMO_PROJECT = "demo-paler";
 
