@@ -1,10 +1,9 @@
 import { Link } from "react-router";
 
 import logo from "../assets/logo-light.webp";
+import developerLogo from "../assets/luka-kit.webp";
 import type { SiteView } from "../lib/content.server";
 
-// The credit line with a link to the developer's website (kickoff 2026-12-18) is added once
-// the owner sends its text and address.
 export function SiteFooter({ site, year }: { site: SiteView; year: number }) {
   return (
     <footer className="border-t border-line text-[15px] text-faint">
@@ -30,6 +29,25 @@ export function SiteFooter({ site, year }: { site: SiteView; year: number }) {
         >
           Politika zasebnosti
         </Link>
+        <a
+          href="https://lukakit.si/"
+          rel="nofollow"
+          className="inline-flex items-center gap-x-4 underline-offset-2 hover:underline"
+        >
+          <span className="whitespace-nowrap">
+            Izdelava spletne strani
+            <br />
+            <span className="font-semibold text-ink">Luka Kit s.p.</span>
+          </span>
+          <img
+            src={developerLogo}
+            alt=""
+            width={180}
+            height={56}
+            loading="lazy"
+            className="h-12 w-auto sm:h-14"
+          />
+        </a>
       </div>
     </footer>
   );

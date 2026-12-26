@@ -98,7 +98,8 @@ Questions marked **(blocks skeleton)** must be answered first. The rest can wait
 
 **Answers (2026-12-18):**
 - Footer: a credit line saying **who made the website, with a link to the owner's (Luka's)
-  website**. Exact text and URL still to get from the owner.
+  website**. Decided 2026-12-26: the same as on gasilci-ms.si ("Izdelava spletne strani, Luka
+  Kit s.p.", logo, link to https://lukakit.si/).
 
 **Answers (2026-12-19):**
 - No exact content from the client yet. Build a **classic presentation site for a car
