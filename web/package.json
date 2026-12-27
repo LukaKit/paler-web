@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
-    "build": "react-router build && node scripts/not-found.mjs",
+    "build": "react-router build && node scripts/not-found.mjs && node scripts/sitemap.mjs",
     "typecheck": "react-router typegen && tsc",
     "lint": "eslint .",
     "test": "vitest run"

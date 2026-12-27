@@ -2,14 +2,19 @@ import type { Route } from "./+types/contact";
 import { PageHeader } from "../components/PageHeader";
 import { ContactDetails } from "../components/ContactDetails";
 import { getPage, getSite } from "../lib/content.server";
-import { seo } from "../lib/seo";
+import { businessData, seo } from "../lib/seo";
 
 export async function loader() {
   return { page: await getPage("contact"), site: await getSite() };
 }
 
 export function meta({ data }: Route.MetaArgs) {
-  return seo({ title: data?.page.title, description: data?.page.intro ?? "", path: "/kontakt/" });
+  return seo({
+    title: data?.page.title,
+    description: data?.page.intro ?? "",
+    path: "/kontakt/",
+    data: data && businessData(data.site),
+  });
 }
 
 export default function Contact({ loaderData }: Route.ComponentProps) {

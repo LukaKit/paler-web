@@ -2,7 +2,7 @@ import { Link } from "react-router";
 
 import type { Route } from "./+types/news-item";
 import { getNewsItem } from "../lib/content.server";
-import { seo } from "../lib/seo";
+import { newsData, seo } from "../lib/seo";
 import NotFound from "./not-found";
 
 export async function loader({ params }: Route.LoaderArgs) {
@@ -13,7 +13,13 @@ export async function loader({ params }: Route.LoaderArgs) {
 export function meta({ data }: Route.MetaArgs) {
   const item = data?.item;
   if (!item) return [{ title: "Stran ne obstaja" }, { name: "robots", content: "noindex" }];
-  return seo({ title: item.title, description: item.excerpt, path: `/novice/${item.slug}/` });
+  return seo({
+    title: item.title,
+    description: item.excerpt,
+    path: `/novice/${item.slug}/`,
+    published: item.isoDate,
+    data: newsData(item),
+  });
 }
 
 export default function NewsArticle({ loaderData }: Route.ComponentProps) {

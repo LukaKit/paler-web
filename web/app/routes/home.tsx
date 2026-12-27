@@ -11,7 +11,7 @@ import { ContactDetails } from "../components/ContactDetails";
 import { NewsList } from "../components/NewsList";
 import { ServiceGrid } from "../components/ServiceGrid";
 import { getNews, getPage, getSite } from "../lib/content.server";
-import { seo } from "../lib/seo";
+import { businessData, seo } from "../lib/seo";
 
 export async function loader() {
   const [site, home, services, news] = await Promise.all([
@@ -24,7 +24,11 @@ export async function loader() {
 }
 
 export function meta({ data }: Route.MetaArgs) {
-  return seo({ description: data?.home.intro ?? "", path: "/" });
+  return seo({
+    description: data?.home.intro ?? "",
+    path: "/",
+    data: data && businessData(data.site),
+  });
 }
 
 // Temporary stock photos (docs/brand/photos.md) until the workshop sends its own.
