@@ -1,6 +1,7 @@
 import {
   COLLECTIONS,
   type NewsItem,
+  type OpeningDay,
   type Page,
   type PageId,
   SITE_SETTINGS_ID,
@@ -24,6 +25,9 @@ export interface SiteView {
   email: string;
   openingHours: { days: string; hours: string }[];
   openingNote: string;
+  /** Seven days, Monday first, for search engines. */
+  days: OpeningDay[];
+  map: SiteSettings["map"];
   /** What the map shows: the pin when it is set, else the address. */
   mapQuery: string;
 }
@@ -70,6 +74,8 @@ export function toSiteView(site: SiteSettings): SiteView {
     email: site.email,
     openingHours: groupOpeningHours(site.openingHours),
     openingNote: site.openingNote,
+    days: site.openingHours.map(({ open, close }) => ({ open, close })),
+    map: site.map && { lat: site.map.lat, lng: site.map.lng },
     mapQuery: site.map
       ? `${site.map.lat},${site.map.lng}`
       : `${site.street}, ${site.postcode} ${site.town}`,
