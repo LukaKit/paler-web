@@ -30,19 +30,22 @@
 }
 
 /* Safari on the iPhone draws these its own way: dates wider than their card with the value at
-   the top, and lists lower than the other fields. Not in a layer, so it wins over the classes. */
-input[type="date"],
-input[type="time"] {
-  appearance: none;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-input::-webkit-date-and-time-value {
-  text-align: left;
-}
-select {
-  height: 3rem;
+   the top, and lists lower than the other fields. Only there (touch-callout exists nowhere
+   else), and not in a layer, so it wins over the classes. */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"],
+  input[type="time"] {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  input::-webkit-date-and-time-value {
+    text-align: left;
+  }
+  select {
+    height: 3rem;
+  }
 }
 
 /* The text editor; close to how the website shows the text. */
